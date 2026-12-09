@@ -1,10 +1,12 @@
-import{useState,useEffect,useMemo}from'react'
-import{useReveal}from'../hooks/index.js'
-import{IMG,PROJECTS,JOBS,SOLUTIONS,LATEST_GALLERY}from'../data/content.js'
+import{useState,useEffect,useMemo,useRef}from'react'
+import{useReveal,useGlide}from'../hooks/index.js'
+import{IMG,JOBS,LATEST_GALLERY}from'../data/content.js'
 import PageHero from'../components/PageHero.jsx'
+import{PageLink,Head,OfficeMap,Num}from'../components/ui.jsx'
+import{estimate,inr,draft,lifetime,ESC,DEG}from'../data/solar.js'
+import LifeChart from'../components/LifeChart.jsx'
 import{BLOGS}from'../data/blogs.js'
-import{pathForPage}from'../data/seo.js'
-import{Check,ArrowRight,ArrowLeft,X,Sun,FlaskConical,Microscope,Truck,Settings,Factory,Rocket,Briefcase,Building2,Landmark,Globe2,Wrench,Handshake,Lightbulb,Zap,IndianRupee,Ruler,Timer,Leaf,TreePine,Home,MapPin,Phone,Mail,Clock,CheckCircle2,Send,Loader2,ZoomIn,Play}from'lucide-react'
+import{Check,ArrowRight,ArrowLeft,X,Sun,FlaskConical,Microscope,Truck,Settings,Factory,Briefcase,Building2,Landmark,Globe2,Wrench,Phone,Send,Loader2,Play,Plus}from'lucide-react'
 
 /* ══ INITIATIVES ══════════════════════════════ */
 
@@ -22,43 +24,36 @@ const GALLERY_FOLDER_LABELS = {
 }
 
 /* ─── Shared section wrapper ─────────────────── */
-const Sec = ({ children, bg = '#fff', pt = 88, pb = 88 }) => (
-  <section style={{ background: bg, padding: `${pt}px 8% ${pb}px` }}>
+const Sec = ({ children, bg = 'var(--color-paper)' }) => (
+  <section className="section" style={{ background: bg }}>
     {children}
   </section>
 )
 
 /* ─── Section heading helper ─────────────────── */
-const SHead = ({ badge, title, sub, center = false }) => (
-  <div style={{ textAlign: center ? 'center' : 'left', marginBottom: 44 }}>
-    {badge && (
-      <div className="badge" style={{ marginBottom: 14, justifyContent: center ? 'center' : 'flex-start' }}>
-        <span className="dot" />{badge}
-      </div>
-    )}
-    <h2 style={{ fontFamily: "'Syne',sans-serif", fontWeight: 800, fontSize: 'clamp(1.7rem,3.5vw,2.6rem)', color: '#14532d', lineHeight: 1.15, marginBottom: sub ? 14 : 0 }}>
-      {title}
-    </h2>
-    {sub && <p style={{ color: '#6b7280', fontSize: 15, maxWidth: center ? 640 : '100%', margin: center ? '0 auto' : 0, lineHeight: 1.85 }}>{sub}</p>}
+const SHead = ({ title, sub }) => (
+  <div className="stack" style={{ marginBottom: 'var(--space-xl)' }}>
+    <h2>{title}</h2>
+    {sub && <p className="lead" style={{ color: 'var(--color-ink-2)' }}>{sub}</p>}
   </div>
 )
 
 /* ─── Body text helper ───────────────────────── */
 const Body = ({ children, style }) => (
-  <p style={{ color: '#374151', lineHeight: 1.95, fontSize: 14.5, marginBottom: 18, ...style }}>{children}</p>
+  <p style={{ color: 'var(--color-ink-2)', lineHeight:1.6, fontSize: 16, marginBottom: 18, ...style }}>{children}</p>
 )
 
 /* ─── Sub-section heading ────────────────────── */
 const H3 = ({ children }) => (
-  <h3 style={{ fontFamily: "'Syne',sans-serif", fontWeight: 700, fontSize: 19, color: '#14532d', marginBottom: 12, marginTop: 32 }}>{children}</h3>
+  <h3 style={{ fontWeight:600, fontSize: 19, color: 'var(--color-ink)', marginBottom: 12, marginTop: 32 }}>{children}</h3>
 )
 
 /* ─── Bullet list ────────────────────────────── */
 const BList = ({ items }) => (
   <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 9, marginBottom: 18 }}>
     {items.map((item, i) => (
-      <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 10, color: '#374151', fontSize: 14, lineHeight: 1.75 }}>
-        <ArrowRight size={15} strokeWidth={2.25} color="#16a34a" style={{ flexShrink: 0, marginTop: 2 }}/>
+      <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 10, color: 'var(--color-ink-2)', fontSize: 16, lineHeight:1.6 }}>
+        <ArrowRight size={15} strokeWidth={2.25} color="var(--color-accent)" style={{ flexShrink: 0, marginTop: 2 }}/>
         {item}
       </li>
     ))}
@@ -69,8 +64,8 @@ const BList = ({ items }) => (
 const NList = ({ items }) => (
   <ol style={{ paddingLeft: 0, display: 'flex', flexDirection: 'column', gap: 9, marginBottom: 18, listStyle: 'none' }}>
     {items.map((item, i) => (
-      <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 10, color: '#374151', fontSize: 14, lineHeight: 1.75 }}>
-        <span style={{ color: '#16a34a', fontWeight: 700, flexShrink: 0, minWidth: 22, fontFamily: "'Space Grotesk',sans-serif" }}>{i + 1}.</span>
+      <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 10, color: 'var(--color-ink-2)', fontSize: 16, lineHeight:1.6 }}>
+        <span style={{ color: 'var(--color-accent)', fontWeight:600, flexShrink: 0, minWidth: 22, }}>{i + 1}.</span>
         {item}
       </li>
     ))}
@@ -78,15 +73,15 @@ const NList = ({ items }) => (
 )
 
 /* ─── Info card ──────────────────────────────── */
-const InfoCard = ({ icon:Icon, title, items, col = '#16a34a', bg = '#f0fdf4', border = '#bbf7d0' }) => (
+const InfoCard = ({ icon:Icon, title, items, col = 'var(--color-accent)', bg = 'var(--color-paper-2)', border = 'var(--color-rule)' }) => (
   <div className="o-card" style={{ background: bg, border: `1px solid ${border}`, borderRadius: 'var(--r-lg)', padding: '30px 26px' }}>
-    <div style={{ width:48,height:48,borderRadius:12,background:'#fff',border:`1px solid ${border}`,display:'flex',alignItems:'center',justifyContent:'center',marginBottom: 12 }}><Icon size={22} strokeWidth={1.75} color={col}/></div>
-    <h4 style={{ fontFamily: "'Syne',sans-serif", fontWeight: 700, color: '#14532d', fontSize: 16, marginBottom: 14 }}>{title}</h4>
+    <div style={{ width:48,height:48,borderRadius:'var(--radius-card)',background:'var(--color-paper)',border:`1px solid ${border}`,display:'flex',alignItems:'center',justifyContent:'center',marginBottom: 12 }}><Icon size={22} strokeWidth={1.75} color={col}/></div>
+    <h4 style={{ fontWeight:600, color: 'var(--color-ink)', fontSize: 16, marginBottom: 14 }}>{title}</h4>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
       {items.map((it, i) => (
         <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
           <Check size={15} strokeWidth={2.5} color={col} style={{ flexShrink: 0, marginTop:1 }}/>
-          <span style={{ color: '#374151', fontSize: 13.5, lineHeight: 1.7 }}>{it}</span>
+          <span style={{ color: 'var(--color-ink-2)', fontSize: 16, lineHeight:1.6 }}>{it}</span>
         </div>
       ))}
     </div>
@@ -98,90 +93,28 @@ const InfoCard = ({ icon:Icon, title, items, col = '#16a34a', bg = '#f0fdf4', bo
    Route: 'initiatives'
 ══════════════════════════════════════════════════════════════ */
 export function Initiatives({ setPage }) {
-  const [ref, vis] = useReveal()
-
   const cards = [
-    {
-      img: 'greenhyd1.png',
-      title: 'Hydrogen Electrolyser',
-      tag: 'Green Hydrogen',
-      desc: 'Green hydrogen is widely considered to be the future of clean energy production. GreenChip is pioneering electrolyser technology using renewable electricity to produce clean, carbon-free hydrogen fuel.',
-      page: 'ni_hydrogen',
-      badge: 'Coming Soon',
-      badgeIcon: Rocket,
-      badgeCol: '#15803d',
-    },
-    {
-      img: 'Latest_Solar_Projects/bio_CNG/bio_CNG3.jpeg',
-      title: 'CBG (Bio-CNG) Production Plant',
-      tag: 'Bio Energy',
-      desc: 'Welcome to GreenChip, your partner in sustainable energy solutions. We specialise in setting up CBG (Bio-CNG) manufacturing plants across India using cutting-edge biomethanation technology.',
-      page: 'ni_cbg',
-      badge: 'Active Initiative',
-      badgeIcon: Leaf,
-      badgeCol: '#166534',
-    },
+    { img: 'greenhyd1.png', title: 'Hydrogen Electrolyser', status: 'Coming soon', page: 'ni_hydrogen',
+      desc: 'Green hydrogen is widely considered to be the future of clean energy production. GreenChip is pioneering electrolyser technology using renewable electricity to produce clean, carbon-free hydrogen fuel.' },
+    { img: 'site/biocng.webp', title: 'CBG (Bio-CNG) Production Plant', status: 'Active initiative', page: 'ni_cbg',
+      desc: 'We specialise in setting up CBG (Bio-CNG) manufacturing plants across India using cutting-edge biomethanation technology.' },
   ]
-
   return (
-    <div style={{ background: '#f8fdf9' }}>
-      <PageHero
-        title="New Initiatives"
-        subtitle="Pioneering the next frontier of clean energy technology — hydrogen and bio-energy."
-        img={`${IMG_BASE}Initiatives.png`}
-        breadcrumb="What We Do → New Initiatives"
-      />
-
-      <Sec bg="#fff">
-        <SHead badge="Our New Initiatives" title="Pioneering Clean Energy's Next Frontier" center />
-
-        <div ref={ref} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 28 }}>
-          {cards.map((c, i) => (
-            <div
-              key={i}
-              className="card"
-              style={{
-                cursor: 'pointer',
-                overflow: 'hidden',
-                opacity: vis ? 1 : 0,
-                transform: vis ? 'translateY(0)' : 'translateY(28px)',
-                transition: `all .6s ease ${i * .15}s`,
-              }}
-              onClick={() => setPage(c.page)}
-            >
-              {/* Image */}
-              <div className="media-zoom" style={{ position: 'relative', height: 280, overflow: 'hidden' }}>
-                <img
-                  src={`${IMG_BASE}${c.img}`}
-                  alt={c.title}
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                />
-                <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top,rgba(10,40,15,.6),transparent 55%)' }} />
-                <div style={{ position: 'absolute', top: 14, left: 14, padding: '4px 12px', background: 'rgba(255,255,255,.92)', borderRadius: 100, color: c.badgeCol, fontSize: 11, fontFamily: "'Space Grotesk',sans-serif", fontWeight: 600, display:'inline-flex', alignItems:'center', gap:6 }}>
-                  <c.badgeIcon size={12} strokeWidth={2.25}/>{c.badge}
-                </div>
-              </div>
-
-              {/* Content */}
-              <div style={{ padding: '28px 28px 32px' }}>
-                <div style={{ color: '#16a34a', fontSize: 10, letterSpacing: 2.5, textTransform: 'uppercase', fontFamily: "'Space Grotesk',sans-serif", fontWeight: 600, marginBottom: 8 }}>{c.tag}</div>
-                <h3 style={{ fontFamily: "'Syne',sans-serif", fontWeight: 700, fontSize: 22, color: '#14532d', marginBottom: 12 }}>{c.title}</h3>
-                <p style={{ color: '#6b7280', fontSize: 14, lineHeight: 1.82, marginBottom: 20 }}>{c.desc}</p>
-                <button
-                  className="btn-primary"
-                  onClick={e => { e.stopPropagation(); setPage(c.page) }}
-                  style={{ padding: '10px 22px', fontSize: 13, borderRadius: 8, display:'inline-flex', alignItems:'center', gap:7 }}
-                >
-                  Know More <ArrowRight size={14} strokeWidth={2.25}/>
-                </button>
-              </div>
-            </div>
+    <>
+      <PageHero title="New Initiatives" subtitle="Pioneering the next frontier of clean energy technology: hydrogen and bio-energy." breadcrumb="What We Do → New Initiatives"/>
+      <section className="section">
+        <div className="pic-grid two">
+          {cards.map(c => (
+            <PageLink key={c.page} to={c.page} setPage={setPage} className="pic-card wide">
+              <div className="photo"><img src={`${IMG_BASE}${c.img}`} alt=""/></div>
+              <p className="meta">{c.status}</p>
+              <h2>{c.title}</h2>
+              <p>{c.desc}</p>
+            </PageLink>
           ))}
         </div>
-      </Sec>
-
-      <style>{`@media(max-width:900px){div[style*="grid-template-columns: 1fr 1fr"]{grid-template-columns:1fr!important}}`}</style>
-    </div>
+      </section>
+    </>
   )
 }
 
@@ -216,21 +149,20 @@ export function HydrogenPage({ setPage }) {
   ]
 
   return (
-    <div style={{ background: '#f8fdf9' }}>
+    <div style={{ background: 'var(--color-paper)' }}>
       <PageHero
         title="Hydrogen Electrolyser"
-        subtitle="The Green Hydrogen Promise — National Green Hydrogen Mission"
-        img={`${IMG_BASE}greenhyd1.png`}
+        subtitle="The Green Hydrogen Promise: National Green Hydrogen Mission"
+        img={`${IMG_BASE}site/initiatives.webp`}
         breadcrumb="New Initiatives → Hydrogen Electrolyser"
       />
 
       {/* Intro */}
-      <Sec bg="#fff">
+      <Sec bg="var(--color-paper)">
         <div className="g2" style={{ alignItems: 'center' }}>
           <div className="rev-l" style={{ opacity: v1 ? 1 : 0, transform: v1 ? 'translateX(0)' : 'translateX(-36px)', transition: 'all .8s ease' }} ref={r1}>
-            <div className="badge" style={{ marginBottom: 16 }}><span className="dot dot-blink" />National Green Hydrogen Mission</div>
-            <h2 style={{ fontFamily: "'Syne',sans-serif", fontWeight: 800, fontSize: 'clamp(1.8rem,3vw,2.6rem)', color: '#14532d', lineHeight: 1.15, marginBottom: 22 }}>
-              Green Hydrogen:<br /><span className="grad-text">The Future of Clean Energy</span>
+                        <h2 style={{ fontWeight:600, fontSize:'var(--text-section)', color: 'var(--color-ink)', lineHeight: 1.15, marginBottom: 22 }}>
+              Green Hydrogen:<br />The Future of Clean Energy
             </h2>
             <Body>
               Green hydrogen is widely considered to be the future of clean energy production, and many companies are now investing in this emerging technology. With the global push towards decarbonization, the demand for green hydrogen is expected to rise significantly in the coming years.
@@ -242,76 +174,72 @@ export function HydrogenPage({ setPage }) {
               The CO₂-neutral fuels can be used for industries and other areas that are difficult to electrify, such as heavy transport. In this way, we can get ships over the sea and planes on the wings with far less climate impact than we do today.
             </Body>
             <div style={{ display: 'flex', gap: 12, marginTop: 24 }}>
-              <button className="btn-primary" onClick={() => setPage('contact')} style={{ padding: '11px 24px', fontSize: 13 }}>Get in Touch</button>
-              <button className="btn-outline" onClick={() => setPage('initiatives')} style={{ padding: '11px 24px', fontSize: 13, display:'inline-flex', alignItems:'center', gap:7 }}><ArrowLeft size={14} strokeWidth={2.25}/>Back</button>
+              <button className="btn-primary" onClick={() => setPage('contact')}>Get in Touch</button>
+              <button className="btn-outline" onClick={() => setPage('initiatives')}><ArrowLeft size={14} strokeWidth={2.25}/>Back</button>
             </div>
           </div>
 
           {/* Images */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div className="media-zoom" style={{ borderRadius: 'var(--r-xl)', overflow: 'hidden', boxShadow: 'var(--shadow-lg)' }}>
-              <img src={`${IMG_BASE}greenhyd1.png`} alt="Hydrogen Electrolyser" style={{ width: '100%', height: 260, objectFit: 'cover' }} />
-            </div>
-            <div className="media-zoom" style={{ borderRadius: 'var(--r-xl)', overflow: 'hidden', boxShadow: 'var(--shadow-lg)' }}>
-              <img src={`${IMG_BASE}greenhyd1.png`} alt="Green Hydrogen" style={{ width: '100%', height: 200, objectFit: 'cover' }} />
+            <div className="media-zoom" style={{ borderRadius: 'var(--r-xl)', overflow: 'hidden', }}>
+              <img loading="lazy" src={`${IMG_BASE}greenhyd1.png`} alt="Hydrogen Electrolyser" style={{ width: '100%', height: 260, objectFit: 'cover' }} />
             </div>
           </div>
         </div>
       </Sec>
 
       {/* Key Points */}
-      <Sec bg="#f0fdf4">
-        <SHead badge="How It Works" title="Hydrogen Electrolyser — Key Facts" center />
+      <Sec bg="var(--color-paper-2)">
+        <SHead badge="How It Works" title="Hydrogen Electrolyser: Key Facts" center />
         <div ref={r2} className="rg-2" style={{ gap: 16 }}>
           {keyPoints.map((pt, i) => (
             <div
               key={i}
               style={{
-                background: '#fff', border: '1px solid #bbf7d0', borderRadius: 'var(--r-md)', padding: '22px 24px',
+                background: 'var(--color-paper)', border: '1px solid var(--color-rule)', borderRadius: 'var(--r-md)', padding: '22px 24px',
                 display: 'flex', alignItems: 'flex-start', gap: 13,
                 opacity: v2 ? 1 : 0, transform: v2 ? 'translateY(0)' : 'translateY(20px)',
                 transition: `opacity .55s ease ${i * .08}s, transform .55s cubic-bezier(.16,1,.3,1) ${i * .08}s, box-shadow .35s ease, border-color .35s ease`,
               }}
               className="o-chip"
             >
-              <div style={{ width: 30, height: 30, borderRadius: 8, background: '#f0fdf4', border: '1px solid #bbf7d0', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 2 }}><Check size={14} strokeWidth={2.5} color="#16a34a"/></div>
-              <p style={{ color: '#374151', fontSize: 14, lineHeight: 1.78 }}>{pt}</p>
+              <div style={{ width: 30, height: 30, borderRadius:'var(--radius-control)', background: 'var(--color-paper-2)', border: '1px solid var(--color-rule)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 2 }}><Check size={14} strokeWidth={2.5} color="var(--color-accent)"/></div>
+              <p style={{ color: 'var(--color-ink-2)', fontSize: 16, lineHeight:1.6 }}>{pt}</p>
             </div>
           ))}
         </div>
       </Sec>
 
       {/* NGHM */}
-      <Sec bg="#fff">
-        <div style={{ background: 'linear-gradient(135deg,#f0fdf4,#dcfce7)', border: '1px solid #bbf7d0', borderRadius: 20, padding: '44px 48px', marginBottom: 56 }}>
-          <div className="badge" style={{ marginBottom: 14 }}><span className="dot" />Government Initiative</div>
-          <h3 style={{ fontFamily: "'Syne',sans-serif", fontWeight: 700, fontSize: 'clamp(1.4rem,2.5vw,1.9rem)', color: '#14532d', marginBottom: 16 }}>
+      <Sec bg="var(--color-paper)">
+        <div style={{ background: 'var(--color-paper-2)', border: '1px solid var(--color-rule)', borderRadius:'var(--radius-card)', padding: 'clamp(16px,4vw,48px)', marginBottom: 56 }}>
+                    <h3 style={{ fontWeight:600, fontSize: 'clamp(1.4rem,2.5vw,1.9rem)', color: 'var(--color-ink)', marginBottom: 16 }}>
             National Green Hydrogen Mission (NGHM)
           </h3>
           <Body>
-            On Jan 4, 2022, the Indian Union Government approved a total outlay of <strong style={{ color: '#14532d' }}>INR 19,744 crore</strong> for NGHM, to realize its ambition of making India the Global Hub for production, usage and export of green hydrogen and its derivatives.
+            On Jan 4, 2022, the Indian Union Government approved a total outlay of <strong style={{ color: 'var(--color-ink)' }}>INR 19,744 crore</strong> for NGHM, to realize its ambition of making India the Global Hub for production, usage and export of green hydrogen and its derivatives.
           </Body>
           <Body>
-            The Government has targeted to produce at least <strong style={{ color: '#14532d' }}>5 MMT (Million Metric Tonnes)</strong> of green hydrogen annually by 2030, which would require 60–100 GW electrolyser capacity and 125 GW renewable energy capacity. This initiative is expected to reduce carbon dioxide emissions by 50 MMT per year.
+            The Government has targeted to produce at least <strong style={{ color: 'var(--color-ink)' }}>5 MMT (Million Metric Tonnes)</strong> of green hydrogen annually by 2030, which would require 60–100 GW electrolyser capacity and 125 GW renewable energy capacity. This initiative is expected to reduce carbon dioxide emissions by 50 MMT per year.
           </Body>
 
-          <div style={{ background: '#fff', border: '1px solid #bbf7d0', borderRadius: 14, padding: '24px 28px', marginTop: 24 }}>
-            <h4 style={{ fontFamily: "'Syne',sans-serif", fontWeight: 700, color: '#14532d', fontSize: 16, marginBottom: 12 }}>
+          <div style={{ background: 'var(--color-paper)', border: '1px solid var(--color-rule)', borderRadius:'var(--radius-card)', padding: 'clamp(16px,3vw,28px)', marginTop: 24 }}>
+            <h4 style={{ fontWeight:600, color: 'var(--color-ink)', fontSize: 16, marginBottom: 12 }}>
               Strategic Interventions for Green Hydrogen Transition (SIGHT)
             </h4>
             <Body style={{ marginBottom: 10 }}>
-              SIGHT is the key mission strategy of NGHM, comprising a comprehensive incentive programme with a total outlay of <strong style={{ color: '#14532d' }}>INR 17,490 crore</strong>:
+              SIGHT is the key mission strategy of NGHM, comprising a comprehensive incentive programme with a total outlay of <strong style={{ color: 'var(--color-ink)' }}>INR 17,490 crore</strong>:
             </Body>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,180px),1fr))', gap: 14 }}>
               {[
                 ['INR 4,440 Cr', 'Domestic manufacturing of electrolysers'],
                 ['INR 13,050 Cr', 'Green hydrogen production incentives'],
                 ['5 MMT/year', 'Target annual green hydrogen output by 2030'],
                 ['60–100 GW', 'Required electrolyser capacity'],
               ].map(([n, l]) => (
-                <div key={n} className="o-chip" style={{ background: '#f0fdf4', borderRadius: 'var(--r-sm)', padding: '15px 17px', border: '1px solid #dcfce7' }}>
-                  <div style={{ fontFamily: "'Syne',sans-serif", fontWeight: 800, color: '#16a34a', fontSize: 16 }}>{n}</div>
-                  <div style={{ color: '#6b7280', fontSize: 12.5, marginTop: 3 }}>{l}</div>
+                <div key={n} className="o-chip" style={{ background: 'var(--color-paper-2)', borderRadius: 'var(--r-sm)', padding: '15px 17px', border: '1px solid var(--color-paper-3)' }}>
+                  <div style={{ fontWeight:600, color: 'var(--color-accent)', fontSize: 16 }}>{n}</div>
+                  <div style={{ color: 'var(--color-ink-2)', fontSize: 16, marginTop: 3 }}>{l}</div>
                 </div>
               ))}
             </div>
@@ -323,10 +251,10 @@ export function HydrogenPage({ setPage }) {
         <div className="rg-4" style={{ gap: 18, marginBottom: 56 }}>
           {processSteps.map((s, i) => (
             <div key={i} className="card o-step" style={{ padding: '30px 20px', textAlign: 'center' }}>
-              <div className="o-step-icon" style={{ display:'flex', justifyContent:'center', marginBottom: 14 }}><s.icon size={32} strokeWidth={1.75} color="#16a34a"/></div>
-              <div style={{ width: 26, height: 26, borderRadius: '50%', background: '#16a34a', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700, margin: '0 auto 14px', fontFamily: "'Space Grotesk',sans-serif" }}>{i + 1}</div>
-              <h4 style={{ fontFamily: "'Syne',sans-serif", fontWeight: 700, color: '#14532d', fontSize: 14.5, marginBottom: 10, lineHeight: 1.3 }}>{s.title}</h4>
-              <p style={{ color: '#6b7280', fontSize: 12.5, lineHeight: 1.78 }}>{s.desc}</p>
+              <div className="o-step-icon" style={{ display:'flex', justifyContent:'center', marginBottom: 14 }}><s.icon size={32} strokeWidth={1.75} color="var(--color-accent)"/></div>
+              <div style={{ width: 26, height: 26, borderRadius: '50%', background: 'var(--color-accent)', color: 'var(--color-paper)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight:600, margin: '0 auto 14px', }}>{i + 1}</div>
+              <h4 style={{ fontWeight:600, color: 'var(--color-ink)', fontSize: 16, marginBottom: 10, lineHeight: 1.3 }}>{s.title}</h4>
+              <p style={{ color: 'var(--color-ink-2)', fontSize: 16, lineHeight:1.6 }}>{s.desc}</p>
             </div>
           ))}
         </div>
@@ -334,37 +262,33 @@ export function HydrogenPage({ setPage }) {
         {/* What is green hydrogen */}
         <div ref={r3} className="g2" style={{ alignItems: 'center', marginBottom: 56 }}>
           <div style={{ opacity: v3 ? 1 : 0, transform: v3 ? 'translateX(0)' : 'translateX(-30px)', transition: 'all .8s ease' }}>
-            <div className="badge" style={{ marginBottom: 14 }}><span className="dot" />Fuel of the Future</div>
-            <h3 style={{ fontFamily: "'Syne',sans-serif", fontWeight: 700, fontSize: 'clamp(1.5rem,2.5vw,2rem)', color: '#14532d', marginBottom: 16 }}>What is Green Hydrogen?</h3>
+                        <h3 style={{ fontWeight:600, fontSize: 'clamp(1.5rem,2.5vw,2rem)', color: 'var(--color-ink)', marginBottom: 16 }}>What is Green Hydrogen?</h3>
             <Body>
               Green hydrogen is a powerful and sustainable energy source that is revolutionizing the way we think about fuel and energy production. Unlike traditional hydrogen, which is produced using fossil fuels, green hydrogen is created through a process called electrolysis, where water is split into hydrogen and oxygen using electricity generated from renewable energy sources like wind, solar, or hydropower.
             </Body>
             <Body>
-              This results in <strong style={{ color: '#14532d' }}>zero carbon emissions</strong>, making green hydrogen a key player in the global transition to a low-carbon economy.
+              This results in <strong style={{ color: 'var(--color-ink)' }}>zero carbon emissions</strong>, making green hydrogen a key player in the global transition to a low-carbon economy.
             </Body>
           </div>
-          <div className="media-zoom" style={{ borderRadius: 'var(--r-xl)', overflow: 'hidden', boxShadow: 'var(--shadow-lg)', opacity: v3 ? 1 : 0, transform: v3 ? 'translateX(0)' : 'translateX(30px)', transition: 'opacity .8s ease .2s, transform .8s cubic-bezier(.16,1,.3,1) .2s' }}>
-            <img src={`${IMG_BASE}greenhyd1.png`} alt="Green Hydrogen" style={{ width: '100%', height: 400, objectFit: 'cover' }} />
+          <div className="media-zoom" style={{ borderRadius: 'var(--r-xl)', overflow: 'hidden', opacity: v3 ? 1 : 0, transform: v3 ? 'translateX(0)' : 'translateX(30px)', transition: 'opacity .8s ease .2s, transform .8s cubic-bezier(.16,1,.3,1) .2s' }}>
+            <img loading="lazy" src={`${IMG_BASE}greenhyd1.png`} alt="Green Hydrogen" style={{ width: '100%', height: 400, objectFit: 'cover' }} />
           </div>
         </div>
 
         {/* Delivery models */}
         <SHead badge="GreenChip Delivery Models" title="State-of-the-Art Green Hydrogen Production" center />
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 22 }}>
+        <div className="rg-2" style={{ gap: 22 }}>
           {deliveryModels.map((m, i) => (
             <div key={i} className="card-flat o-card" style={{ padding: '34px 30px', display: 'flex', gap: 18, alignItems: 'flex-start' }}>
-              <div style={{ width: 52, height: 52, borderRadius: 14, background: '#f0fdf4', border: '1px solid #bbf7d0', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><m.icon size={24} strokeWidth={1.75} color="#16a34a"/></div>
+              <div style={{ width: 52, height: 52, borderRadius:'var(--radius-card)', background: 'var(--color-paper-2)', border: '1px solid var(--color-rule)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><m.icon size={24} strokeWidth={1.75} color="var(--color-accent)"/></div>
               <div>
-                <h4 style={{ fontFamily: "'Syne',sans-serif", fontWeight: 700, color: '#14532d', fontSize: 16, marginBottom: 10 }}>{m.title}</h4>
-                <p style={{ color: '#6b7280', fontSize: 13.5, lineHeight: 1.82 }}>{m.desc}</p>
+                <h4 style={{ fontWeight:600, color: 'var(--color-ink)', fontSize: 16, marginBottom: 10 }}>{m.title}</h4>
+                <p style={{ color: 'var(--color-ink-2)', fontSize: 16, lineHeight:1.6 }}>{m.desc}</p>
               </div>
             </div>
           ))}
         </div>
       </Sec>
-
-      <style>{`@media(max-width:900px){
-      }`}</style>
     </div>
   )
 }
@@ -412,21 +336,20 @@ export function CBGPage({ setPage }) {
   ]
 
   return (
-    <div style={{ background: '#f8fdf9' }}>
+    <div style={{ background: 'var(--color-paper)' }}>
       <PageHero
         title="CBG (Bio-CNG) Production Plant"
-        subtitle="Your partner in sustainable bio-energy solutions — setting up CBG manufacturing plants across India."
-        img={`${IMG_BASE}Latest_Solar_Projects/bio_CNG/bio_CNG.jpeg`}
+        subtitle="Your partner in sustainable bio-energy solutions, setting up CBG manufacturing plants across India."
+        img={`${IMG_BASE}site/biocng.webp`}
         breadcrumb="New Initiatives → CBG Production Plant"
       />
 
       {/* Intro */}
-      <Sec bg="#fff">
+      <Sec bg="var(--color-paper)">
         <div className="g2" style={{ alignItems: 'center' }} ref={r1}>
           <div style={{ opacity: v1 ? 1 : 0, transform: v1 ? 'translateX(0)' : 'translateX(-30px)', transition: 'all .8s ease' }}>
-            <div className="badge" style={{ marginBottom: 16 }}><span className="dot dot-blink" />Bio Energy Initiative</div>
-            <h2 style={{ fontFamily: "'Syne',sans-serif", fontWeight: 800, fontSize: 'clamp(1.8rem,3vw,2.6rem)', color: '#14532d', lineHeight: 1.15, marginBottom: 22 }}>
-              CBG (Bio-CNG)<br /><span className="grad-text">Production Plants</span>
+                        <h2 style={{ fontWeight:600, fontSize:'var(--text-section)', color: 'var(--color-ink)', lineHeight: 1.15, marginBottom: 22 }}>
+              CBG (Bio-CNG)<br />Production Plants
             </h2>
             <Body>
               Welcome to GreenChip, your partner in sustainable energy solutions! We are a leading EPC (Engineering, Procurement, and Construction) company specializing in setting up CBG (Bio-CNG) manufacturing plants across India. With our cutting-edge technology and comprehensive assistance, we are committed to helping entrepreneurs establish their own CBG manufacturing plants, contributing to India's green energy revolution.
@@ -438,25 +361,25 @@ export function CBGPage({ setPage }) {
               Our team of experienced professionals at GreenChip provides end-to-end solutions — from project conceptualization and feasibility studies to design, engineering, procurement, construction, and commissioning.
             </Body>
             <div style={{ display: 'flex', gap: 12, marginTop: 24 }}>
-              <button className="btn-primary" onClick={() => setPage('contact')} style={{ padding: '11px 24px', fontSize: 13 }}>Partner With Us</button>
-              <button className="btn-outline" onClick={() => setPage('initiatives')} style={{ padding: '11px 24px', fontSize: 13, display:'inline-flex', alignItems:'center', gap:7 }}><ArrowLeft size={14} strokeWidth={2.25}/>Back</button>
+              <button className="btn-primary" onClick={() => setPage('contact')}>Partner With Us</button>
+              <button className="btn-outline" onClick={() => setPage('initiatives')}><ArrowLeft size={14} strokeWidth={2.25}/>Back</button>
             </div>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14, opacity: v1 ? 1 : 0, transform: v1 ? 'translateX(0)' : 'translateX(30px)', transition: 'all .8s ease .2s' }}>
-            <div className="media-zoom" style={{ borderRadius: 'var(--r-xl)', overflow: 'hidden', boxShadow: 'var(--shadow-lg)' }}>
-              <img src={`${IMG_BASE}Latest_Solar_Projects/bio_CNG/bio_CNG2.jpeg`} alt="CBG Plant" style={{ width: '100%', height: 250, objectFit: 'cover' }} />
+            <div className="media-zoom" style={{ borderRadius: 'var(--r-xl)', overflow: 'hidden', }}>
+              <img loading="lazy" src={`${IMG_BASE}Latest_Solar_Projects/bio_CNG/bio_CNG2.jpeg`} alt="CBG Plant" style={{ width: '100%', height: 250, objectFit: 'cover' }} />
             </div>
-            <div className="media-zoom" style={{ borderRadius: 'var(--r-xl)', overflow: 'hidden', boxShadow: 'var(--shadow-lg)' }}>
-              <img src={`${IMG_BASE}Latest_Solar_Projects/bio_CNG/bio_CNG5.jpeg`} alt="Bio CNG" style={{ width: '100%', height: 180, objectFit: 'cover' }} />
+            <div className="media-zoom" style={{ borderRadius: 'var(--r-xl)', overflow: 'hidden', }}>
+              <img loading="lazy" src={`${IMG_BASE}Latest_Solar_Projects/bio_CNG/bio_CNG5.jpeg`} alt="Bio CNG" style={{ width: '100%', height: 180, objectFit: 'cover' }} />
             </div>
           </div>
         </div>
       </Sec>
 
       {/* What is a CBG Plant */}
-      <Sec bg="#f0fdf4">
+      <Sec bg="var(--color-paper-2)">
         <SHead badge="Understanding CBG" title="What is a Compressed Biogas Plant?" center />
-        <div style={{ maxWidth: 860, margin: '0 auto', textAlign: 'center' }}>
+        <div style={{ maxWidth: 860 }}>
           <Body>
             A Compressed Biogas Plant, also known as a CBG Plant, is a facility that produces clean and renewable energy from organic waste. The process involves converting biodegradable waste — such as food and agricultural waste, animal manure, and sewage — into biogas through anaerobic digestion. The biogas produced is then compressed and purified to remove impurities, resulting in high-quality Compressed Biogas (CBG).
           </Body>
@@ -468,10 +391,10 @@ export function CBGPage({ setPage }) {
         {/* Circular process images */}
         <div className="rg-3" style={{ gap: 18, marginTop: 36 }}>
           {[['Latest_Solar_Projects/bio_CNG/bio_CNG2.jpeg', 'CBG Plant Setup'], ['Latest_Solar_Projects/bio_CNG/bio_CNG3.jpeg', 'Biogas Process'], ['Latest_Solar_Projects/bio_CNG/bio_CNG4.jpeg', 'Bio Fertilizer']].map(([img, label]) => (
-            <div key={label} className="media-zoom o-card" style={{ borderRadius: 'var(--r-lg)', overflow: 'hidden', boxShadow: 'var(--shadow-sm)', border: '1px solid #e5e7eb' }}>
-              <img src={`${IMG_BASE}${img}`} alt={label} style={{ width: '100%', height: 220, objectFit: 'cover' }} />
-              <div style={{ background: '#fff', padding: '12px 16px', borderTop: '1px solid #bbf7d0' }}>
-                <div style={{ color: '#15803d', fontFamily: "'Space Grotesk',sans-serif", fontSize: 13, fontWeight: 600, textAlign: 'center' }}>{label}</div>
+            <div key={label} className="media-zoom o-card" style={{ borderRadius: 'var(--r-lg)', overflow: 'hidden', border: '1px solid var(--color-rule)' }}>
+              <img loading="lazy" src={`${IMG_BASE}${img}`} alt={label} style={{ width: '100%', height: 220, objectFit: 'cover' }} />
+              <div style={{ background: 'var(--color-paper)', padding: '12px 16px', borderTop: '1px solid var(--color-rule)' }}>
+                <div style={{ color: 'var(--color-accent)', fontSize: 16, fontWeight: 600, textAlign: 'center' }}>{label}</div>
               </div>
             </div>
           ))}
@@ -479,7 +402,7 @@ export function CBGPage({ setPage }) {
       </Sec>
 
       {/* Five Areas */}
-      <Sec bg="#fff">
+      <Sec bg="var(--color-paper)">
         <SHead badge="Plant Architecture" title="Five Areas of a Compressed Biogas Plant" center sub="A biogas plant has five major areas that make the biogas production process possible." />
         <div ref={r2} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
           {fiveAreas.map((a, i) => (
@@ -492,10 +415,10 @@ export function CBGPage({ setPage }) {
               }}
               className="card-flat o-card"
             >
-              <div className="o-num" style={{ width: 54, height: 54, borderRadius: 16, background: 'linear-gradient(135deg,#16a34a,#166534)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Syne',sans-serif", fontWeight: 800, color: '#fff', fontSize: 16, flexShrink: 0, boxShadow: '0 8px 18px -8px rgba(22,163,74,.6)' }}>{a.num}</div>
+              <div className="o-num" style={{ width: 54, height: 54, borderRadius:'var(--radius-card)', background: 'var(--color-field)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight:600, color: 'var(--color-paper)', fontSize: 16, flexShrink: 0, }}>{a.num}</div>
               <div>
-                <h4 style={{ fontFamily: "'Syne',sans-serif", fontWeight: 700, color: '#14532d', fontSize: 17, marginBottom: 8 }}>{a.title}</h4>
-                <p style={{ color: '#6b7280', fontSize: 14, lineHeight: 1.82 }}>{a.desc}</p>
+                <h4 style={{ fontWeight:600, color: 'var(--color-ink)', fontSize: 17, marginBottom: 8 }}>{a.title}</h4>
+                <p style={{ color: 'var(--color-ink-2)', fontSize: 16, lineHeight:1.6 }}>{a.desc}</p>
               </div>
             </div>
           ))}
@@ -503,252 +426,147 @@ export function CBGPage({ setPage }) {
       </Sec>
 
       {/* Benefits + Support */}
-      <Sec bg="#f8fdf9">
-        <SHead badge="Why Partner With GreenChip" title="CBG Manufacturing — Benefits & Support" center />
+      <Sec bg="var(--color-paper)">
+        <SHead badge="Why Partner With GreenChip" title="CBG Manufacturing: Benefits & Support" center />
         <div ref={r3} className="rg-3" style={{ gap: 22 }}>
           <InfoCard
             icon={Briefcase}
             title="Investor Benefits"
             items={investorBenefits}
-            bg="#f0fdf4"
-            border="#bbf7d0"
+            bg="var(--color-paper-2)"
+            border="var(--color-rule)"
           />
           <InfoCard
             icon={Building2}
             title="GreenChip Company Support"
             items={companySupport}
-            bg="#dcfce7"
-            border="#86efac"
-            col="#15803d"
+            bg="var(--color-paper-3)"
+            border="var(--color-rule)"
+            col="var(--color-accent)"
           />
           <InfoCard
             icon={Landmark}
             title="Government Support"
             items={govtSupport}
-            bg="#f0fdf4"
-            border="#bbf7d0"
+            bg="var(--color-paper-2)"
+            border="var(--color-rule)"
           />
         </div>
 
         {/* Impacts */}
-        <div style={{ marginTop: 44, background: '#fff', border: '1px solid #bbf7d0', borderRadius: 20, padding: '36px 40px' }}>
-          <h3 style={{ fontFamily: "'Syne',sans-serif", fontWeight: 700, color: '#14532d', fontSize: 20, marginBottom: 20, display:'flex', alignItems:'center', gap:10 }}>
+        <div style={{ marginTop: 44, background: 'var(--color-paper)', border: '1px solid var(--color-rule)', borderRadius:'var(--radius-card)', padding: '36px 40px' }}>
+          <h3 style={{ fontWeight:600, color: 'var(--color-ink)', fontSize: 20, marginBottom: 20, display:'flex', alignItems:'center', gap:10 }}>
             <Globe2 size={20} strokeWidth={2}/>Environmental & Social Impacts
           </h3>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+          <div className="rg-2" style={{ gap: 10 }}>
             {impacts.map((imp, i) => (
               <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
-                <Check size={15} strokeWidth={2.5} color="#16a34a" style={{ flexShrink: 0, marginTop: 2 }}/>
-                <span style={{ color: '#374151', fontSize: 13.5, lineHeight: 1.75 }}>{imp}</span>
+                <Check size={15} strokeWidth={2.5} color="var(--color-accent)" style={{ flexShrink: 0, marginTop: 2 }}/>
+                <span style={{ color: 'var(--color-ink-2)', fontSize: 16, lineHeight:1.6 }}>{imp}</span>
               </div>
             ))}
           </div>
         </div>
 
         {/* Characteristics */}
-        <div style={{ marginTop: 28, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 22 }}>
-          <div style={{ background: '#fff', border: '1px solid #bbf7d0', borderRadius: 16, padding: '28px 26px' }}>
-            <h4 style={{ fontFamily: "'Syne',sans-serif", fontWeight: 700, color: '#14532d', fontSize: 16, marginBottom: 14, display:'flex', alignItems:'center', gap:9 }}><Factory size={17} strokeWidth={2}/>Our Plants Are Characterised By:</h4>
+        <div className="rg-2" style={{ marginTop: 28, gap: 22 }}>
+          <div style={{ background: 'var(--color-paper)', border: '1px solid var(--color-rule)', borderRadius:'var(--radius-card)', padding: '28px 26px' }}>
+            <h4 style={{ fontWeight:600, color: 'var(--color-ink)', fontSize: 16, marginBottom: 14, display:'flex', alignItems:'center', gap:9 }}><Factory size={17} strokeWidth={2}/>Our Plants Are Characterised By:</h4>
             <NList items={['Modular design', 'Operator-oriented implementation', 'Prefabricated and pre-tested construction', 'Fully integrated systems']} />
           </div>
-          <div style={{ background: '#fff', border: '1px solid #bbf7d0', borderRadius: 16, padding: '28px 26px' }}>
-            <h4 style={{ fontFamily: "'Syne',sans-serif", fontWeight: 700, color: '#14532d', fontSize: 16, marginBottom: 14, display:'flex', alignItems:'center', gap:9 }}><Wrench size={17} strokeWidth={2}/>We Take Responsibility For Our Plants:</h4>
+          <div style={{ background: 'var(--color-paper)', border: '1px solid var(--color-rule)', borderRadius:'var(--radius-card)', padding: '28px 26px' }}>
+            <h4 style={{ fontWeight:600, color: 'var(--color-ink)', fontSize: 16, marginBottom: 14, display:'flex', alignItems:'center', gap:9 }}><Wrench size={17} strokeWidth={2}/>We Take Responsibility For Our Plants:</h4>
             <NList items={['Service and maintenance included', '24/7 hotline for error analysis and troubleshooting']} />
           </div>
         </div>
 
         {/* CTA */}
-        <div style={{ marginTop: 44, background: 'linear-gradient(135deg,#14532d,#166534)', borderRadius: 20, padding: '44px 48px', textAlign: 'center' }}>
-          <h3 style={{ fontFamily: "'Syne',sans-serif", fontWeight: 800, color: '#fff', fontSize: 'clamp(1.5rem,2.5vw,2rem)', marginBottom: 14 }}>
+        <div style={{ marginTop: 44, background: 'var(--color-field)', borderRadius:'var(--radius-card)', padding: 'var(--space-xl)' }}>
+          <h3 style={{ fontWeight:600, color: 'var(--color-paper)', fontSize: 'clamp(1.5rem,2.5vw,2rem)', marginBottom: 14 }}>
             We Create a Sustainable, Efficient and Economic Solution
           </h3>
-          <p style={{ color: 'rgba(255,255,255,.82)', fontSize: 15, maxWidth: 600, margin: '0 auto 28px', lineHeight: 1.82 }}>
+          <p style={{ color: 'var(--color-on-field-2)', fontSize: 16, maxWidth: 600, margin: '0 0 28px', lineHeight:1.6 }}>
             Join us in our mission to create a greener and more sustainable future for India. Contact us today to explore how we can assist you in setting up a CBG (Bio-CNG) manufacturing plant at your location.
           </p>
-          <button className="btn-white" onClick={() => setPage('contact')} style={{ padding: '13px 32px', fontSize: 14, borderRadius: 8, display:'inline-flex', alignItems:'center', gap:8 }}>
+          <button className="btn-white" onClick={() => setPage('contact')}>
             Contact Us Today <ArrowRight size={15} strokeWidth={2.25}/>
           </button>
         </div>
       </Sec>
 
-      <style>{`@media(max-width:900px){
-        div[style*="grid-template-columns: 1fr 1fr"]{grid-template-columns:1fr!important}
-        div[style*="grid-template-columns: 64px 1fr"]{grid-template-columns:1fr!important}
-      }`}</style>
+      {/* Both spellings: browsers write `: `, pre-rendered HTML has `:` */}
+      <style dangerouslySetInnerHTML={{__html:`@media(max-width:900px){
+        div[style*="grid-template-columns: 1fr 1fr"],div[style*="grid-template-columns:1fr 1fr"]{grid-template-columns:1fr!important}
+        div[style*="grid-template-columns: 64px 1fr"],div[style*="grid-template-columns:64px 1fr"]{grid-template-columns:1fr!important}
+      }`}}/>
     </div>
   )
 }
 
 
 /* ══ PROJECTS ═════════════════════════════════ */
+const PAGE_SIZE=15
+const FILTERS=[['All','All projects'],['rooftop','Rooftop Solar'],['ground','Ground Mounted & Solar Park'],['floting','Floating Solar'],['carport','Solar Carport'],['Enargystorage','Battery Energy Storage'],['transformer','Sub-Stations'],['wind','Wind Turbine'],['bio_CNG','Bio CNG']]
+const ALL_SHOTS=Object.entries(LATEST_GALLERY).flatMap(([folder,files])=>files.map(file=>({folder,file})))
+// "All" opens on built sites rather than the carport drawings that come first in the data
+const ALL_ORDER=['rooftop','ground','floting','transformer','Enargystorage','bio_CNG','wind','carport']
+const MIXED=[...ALL_SHOTS].map((x,i)=>({x,k:ALL_SHOTS.slice(0,i).filter(y=>y.folder===x.folder).length})).sort((a,b)=>a.k-b.k||ALL_ORDER.indexOf(a.x.folder)-ALL_ORDER.indexOf(b.x.folder)).map(o=>o.x)
+const shotSrc=g=>encodeURI(`${IMG}Latest_Solar_Projects/${g.folder}/${g.file}`)
+const isFilm=g=>g.file.toLowerCase().endsWith('.mp4')
+
 export function Projects(){
   const[filter,setFilter]=useState('All')
-  const[ref,vis]=useReveal()
-  const[solutionFilter,setSolutionFilter]=useState('All')
-  const[galleryAnim,setGalleryAnim]=useState(true)
-  const GALLERY_PAGE_SIZE=15
-  const[visibleCount,setVisibleCount]=useState(GALLERY_PAGE_SIZE)
+  const[count,setCount]=useState(PAGE_SIZE)
+  const[open,setOpen]=useState(-1)
+  const box=useRef(null)
+  const gallery=filter==='All'?MIXED:ALL_SHOTS.filter(g=>g.folder===filter)
+  const step=d=>setOpen(i=>(i+d+gallery.length)%gallery.length)
+  const isOpen=open>-1
 
   useEffect(()=>{
-    setGalleryAnim(false)
-    setVisibleCount(GALLERY_PAGE_SIZE)
-    const timer=setTimeout(()=>setGalleryAnim(true),50)
-    return()=>clearTimeout(timer)
-  },[solutionFilter])
-  
-  const filtered=filter==='All'?PROJECTS:PROJECTS.filter(p=>p.cat===filter)
-  const solutionFolderMap = {
-    bess:'Enargystorage',
-    floating:'floting',
-    solarpark:'ground',
-    hybrid:'wind',
-    substation:'transformer'
-  }
-
-  const buildGallery = () => {
-    if(solutionFilter==='All'){
-      return Object.entries(LATEST_GALLERY).flatMap(([folder,files])=>files.map(f=>({folder,file:f})))
+    if(!isOpen)return
+    const opener=document.activeElement
+    const key=e=>{
+      if(e.key==='Escape')setOpen(-1)
+      if(e.key==='ArrowLeft')step(-1)
+      if(e.key==='ArrowRight')step(1)
+      if(e.key==='Tab'){
+        const f=[...box.current.querySelectorAll('button')],at=f.indexOf(document.activeElement)
+        e.preventDefault();f[(at+(e.shiftKey?-1:1)+f.length)%f.length].focus()
+      }
     }
-    const files = LATEST_GALLERY[solutionFilter] || []
-    return files.map(f=>({folder:solutionFilter,file:f}))
-  }
-  const gallery = buildGallery()
-  const [previewIndex,setPreviewIndex]=useState(-1)
-  const [galleryHover,setGalleryHover]=useState(-1)
-  const openPreview = i=>setPreviewIndex(i)
-  const closePreview = ()=>setPreviewIndex(-1)
-  const prevPreview = ()=>setPreviewIndex(i=> (i-1+gallery.length)%gallery.length)
-  const nextPreview = ()=>setPreviewIndex(i=> (i+1)%gallery.length)
+    window.addEventListener('keydown',key)
+    document.body.style.overflow='hidden'
+    box.current?.querySelector('.lb-close')?.focus()
+    return()=>{window.removeEventListener('keydown',key);document.body.style.overflow='';opener?.focus?.()}
+  },[isOpen,gallery.length])
+
   return(
-    <div style={{background:'#f8fdf9'}}>
-      <PageHero title="Our Projects" subtitle="Pioneering solar and renewable energy projects across India." img={`${IMG}ourprojects.jpg`} breadcrumb="Projects"/>
-      <section className="section" style={{background:'#fff'}}>
-        <div style={{textAlign:'center',marginBottom:52}}>
-          <div className="badge" style={{marginBottom:14,justifyContent:'center'}}><span className="dot"/>Portfolio</div>
-          <h2 style={{fontFamily:"'Syne',sans-serif",fontWeight:800,fontSize:'clamp(1.8rem,3.5vw,2.7rem)',color:'#14532d',marginBottom:26}}>
-            Latest Solar <span className="grad-text">Projects</span>
-          </h2>
-          <div style={{marginTop:18,display:'flex',gap:8,justifyContent:'center',flexWrap:'wrap'}}>
-            <button onClick={()=>setSolutionFilter('All')} style={{padding:'6px 14px',borderRadius:8,cursor:'pointer',border:`1.5px solid ${solutionFilter==='All'?'#16a34a':'#e5e7eb'}`,background:solutionFilter==='All'?'#f0fdf4':'#fff',color:solutionFilter==='All'?'#16a34a':'#6b7280',fontWeight:600}}>All Solutions</button>
-            {SOLUTIONS.map(s=> {
-              const folders = Object.keys(LATEST_GALLERY)
-              let folder = folders.find(f => f.toLowerCase() === s.id.toLowerCase())
-              if(!folder){
-                folder = folders.find(f => s.title.toLowerCase().includes(f.toLowerCase()))
-              }
-              if(!folder){
-                if(s.id.toLowerCase().includes('bess') || s.title.toLowerCase().includes('storage')) folder = 'Enargystorage'
-                else if(s.id.toLowerCase().includes('float') || s.title.toLowerCase().includes('float')) folder = 'floting'
-                else if(s.id.toLowerCase().includes('substat') || s.title.toLowerCase().includes('transformer')) folder = 'transformer'
-                else if(s.id.toLowerCase().includes('park')) folder = 'ground'
-                else folder = s.id
-              }
-              const isActive = solutionFilter===folder
-              return (
-                <button key={s.id} onClick={()=>setSolutionFilter(folder)} style={{padding:'6px 14px',borderRadius:8,cursor:'pointer',border:`1.5px solid ${isActive?'#16a34a':'#e5e7eb'}`,background:isActive?'#f0fdf4':'#fff',color:isActive?'#16a34a':'#6b7280',fontWeight:isActive?700:500}}>{s.title}</button>
-              )
-            })}
-            <button key="bio_CNG" onClick={()=>setSolutionFilter('bio_CNG')} style={{padding:'6px 14px',borderRadius:8,cursor:'pointer',border:`1.5px solid ${solutionFilter==='bio_CNG'?'#16a34a':'#e5e7eb'}`,background:solutionFilter==='bio_CNG'?'#f0fdf4':'#fff',color:solutionFilter==='bio_CNG'?'#16a34a':'#6b7280',fontWeight:solutionFilter==='bio_CNG'?700:500}}>Bio CNG</button>
-          </div>
+    <>
+      <PageHero title="Our Projects" subtitle="Solar and renewable energy projects across India, photographed on site."/>
+      <section className="section">
+        <div className="chips" role="group" aria-label="Filter projects">
+          {FILTERS.map(([f,l])=><button key={f} type="button" className="chip" aria-pressed={filter===f} onClick={()=>{setFilter(f);setCount(PAGE_SIZE)}}>{l}</button>)}
         </div>
-        <div ref={ref} className="g3">
-          {filtered.map((p,i)=>(
-            <div key={`${p.title}-${i}`} className="card" style={{position:'relative',overflow:'hidden',cursor:'pointer',
-              opacity:vis?1:0,transform:vis?'scale(1)':'scale(.95)',
-              transition:`all .5s ease ${i*.08}s`}}
-              onMouseEnter={e=>e.currentTarget.querySelector('.pov').style.opacity='1'}
-              onMouseLeave={e=>e.currentTarget.querySelector('.pov').style.opacity='0'}>
-              <img src={`${IMG}${p.img}`} alt={p.title} style={{width:'100%',height:260,objectFit:'cover',display:'block',transition:'transform .5s'}}
-                onMouseEnter={e=>e.target.style.transform='scale(1.06)'}
-                onMouseLeave={e=>e.target.style.transform='scale(1)'}/>
-              <div className="pov" style={{position:'absolute',inset:0,background:'linear-gradient(to top,rgba(10,40,15,.95) 0%,rgba(10,40,15,.3) 55%,transparent 100%)',opacity:0,transition:'opacity .3s',display:'flex',flexDirection:'column',justifyContent:'flex-end',padding:'24px 20px'}}>
-                <div style={{color:'#86efac',fontSize:9.5,letterSpacing:2.5,textTransform:'uppercase',fontFamily:"'Space Grotesk',sans-serif",marginBottom:5,fontWeight:600}}>{p.cat}</div>
-                <h3 style={{fontFamily:"'Syne',sans-serif",fontWeight:700,fontSize:17,color:'#fff',marginBottom:4}}>{p.title}</h3>
-                <div style={{color:'rgba(255,255,255,.8)',fontSize:12,marginBottom:8,display:'flex',alignItems:'center',gap:5}}><MapPin size={12} strokeWidth={2.25}/>{p.loc}</div>
-                <div style={{display:'flex',gap:8}}>
-                  <span style={{padding:'3px 11px',background:'rgba(74,222,128,.2)',border:'1px solid rgba(74,222,128,.4)',borderRadius:100,color:'#86efac',fontSize:11,fontFamily:"'Space Grotesk',sans-serif"}}>{p.kw}</span>
-                </div>
-              </div>
-              <div style={{position:'absolute',top:12,left:12}}>
-                <span style={{padding:'3px 11px',background:'rgba(255,255,255,.92)',border:'1px solid #e5e7eb',borderRadius:100,color:'#374151',fontSize:10,fontFamily:"'Space Grotesk',sans-serif",fontWeight:500}}>{p.cat}</span>
-              </div>
-            </div>
+        <div className="gal">
+          {gallery.slice(0,count).map((g,i)=>(
+            <button key={`${g.folder}-${g.file}`} type="button" onClick={()=>setOpen(i)} aria-label={`Open ${GALLERY_FOLDER_LABELS[g.folder]} ${isFilm(g)?'video':'photo'} ${i+1}`}>
+              <div className="photo">{isFilm(g)?<video src={shotSrc(g)} muted playsInline preload="metadata"/>:<img src={shotSrc(g)} alt="" loading="lazy"/>}</div>
+              {isFilm(g)&&<span className="play"><Play size={22} aria-hidden="true"/></span>}
+            </button>
           ))}
         </div>
-        {/* Solutions gallery - moved outside g3 grid */}
-        <div style={{marginTop:52}}>
-          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(240px,1fr))',gap:18}}>
-            {gallery.length ? gallery.slice(0,visibleCount).map((g,i)=>{
-              const src = encodeURI(`${IMG}Latest_Solar_Projects/${g.folder}/${g.file}`)
-              const isVideo = g.file.toLowerCase().endsWith('.mp4')
-              const isHover = galleryHover===i
-              const label = GALLERY_FOLDER_LABELS[g.folder]||g.folder
-              return (
-                <div key={`${g.folder}-${g.file}-${i}`}
-                  onMouseEnter={()=>setGalleryHover(i)}
-                  onMouseLeave={()=>setGalleryHover(-1)}
-                  onClick={()=>openPreview(i)}
-                  style={{
-                    position:'relative',overflow:'hidden',borderRadius:18,cursor:'pointer',
-                    border:'1px solid #e5e7eb',background:'#0a2818',height:200,
-                    boxShadow:isHover?'0 20px 40px -14px rgba(10,40,15,.3)':'0 2px 8px rgba(10,40,15,.06)',
-                    transform:`${galleryAnim?'translateY(0)':'translateY(16px)'} ${isHover?'translateY(-4px)':''}`,
-                    opacity:galleryAnim?1:0,
-                    transition:`opacity .4s cubic-bezier(.34,.1,.68,1) ${(i%GALLERY_PAGE_SIZE)*.05}s, transform .35s cubic-bezier(.16,1,.3,1), box-shadow .35s ease`
-                  }}>
-                  {isVideo ? (
-                    <video src={src} style={{width:'100%',height:'100%',objectFit:'cover',display:'block'}} muted loop playsInline preload="metadata"/>
-                  ) : (
-                    <img src={src} alt={g.file} style={{width:'100%',height:'100%',objectFit:'cover',display:'block',transform:isHover?'scale(1.08)':'scale(1)',transition:'transform .6s cubic-bezier(.16,1,.3,1)'}}/>
-                  )}
-                  <div style={{position:'absolute',inset:0,background:isHover?'linear-gradient(to top,rgba(6,30,12,.85) 0%,rgba(6,30,12,.15) 55%,transparent 100%)':'linear-gradient(to top,rgba(6,30,12,.55) 0%,transparent 45%)',transition:'background .35s ease'}}/>
-
-                  <div style={{position:'absolute',top:12,left:12,padding:'4px 11px',background:'rgba(255,255,255,.14)',border:'1px solid rgba(255,255,255,.28)',borderRadius:100,backdropFilter:'blur(8px)',color:'#fff',fontSize:9.5,fontWeight:600,letterSpacing:1.5,textTransform:'uppercase',fontFamily:"'Space Grotesk',sans-serif"}}>{label}</div>
-
-                  {isVideo ? (
-                    <div style={{position:'absolute',top:'50%',left:'50%',transform:'translate(-50%,-50%)',width:48,height:48,borderRadius:'50%',background:'rgba(255,255,255,.2)',border:'1px solid rgba(255,255,255,.4)',backdropFilter:'blur(6px)',display:'flex',alignItems:'center',justifyContent:'center'}}>
-                      <Play size={18} strokeWidth={2} color="#fff" fill="#fff" style={{marginLeft:2}}/>
-                    </div>
-                  ) : (
-                    <div style={{position:'absolute',top:'50%',left:'50%',transform:`translate(-50%,-50%) scale(${isHover?1:.6})`,opacity:isHover?1:0,transition:'all .3s cubic-bezier(.16,1,.3,1)',width:44,height:44,borderRadius:'50%',background:'rgba(255,255,255,.16)',border:'1px solid rgba(255,255,255,.35)',backdropFilter:'blur(6px)',display:'flex',alignItems:'center',justifyContent:'center'}}>
-                      <ZoomIn size={18} strokeWidth={2} color="#fff"/>
-                    </div>
-                  )}
-                </div>
-              )
-            }) : (
-              <div style={{gridColumn:'1 / -1',padding:24,background:'#ecfdf5',border:'1px solid #bbf7d0',borderRadius:16,textAlign:'center',color:'#166534'}}>No gallery images are available for this solution yet.</div>
-            )}
-          </div>
-          {visibleCount<gallery.length&&(
-            <div style={{display:'flex',justifyContent:'center',marginTop:32}}>
-              <button className="btn-outline" onClick={()=>setVisibleCount(v=>v+GALLERY_PAGE_SIZE)} style={{padding:'12px 32px',fontSize:14,borderRadius:10}}>
-                Load More ({gallery.length-visibleCount} more)
-              </button>
-            </div>
-          )}
-        </div>
-        {/* Preview modal */}
-        {previewIndex>-1 && (
-          <div style={{position:'fixed',inset:0,background:'rgba(0,0,0,.7)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:1200}} onClick={closePreview}>
-            <div style={{maxWidth:'92%',maxHeight:'86%',position:'relative'}} onClick={e=>e.stopPropagation()}>
-              <button className="lb-close" onClick={closePreview} aria-label="Close preview" style={{position:'absolute',right:-12,top:-12,background:'#fff',borderRadius:999,padding:8,border:'none',cursor:'pointer',display:'flex',zIndex:2}}><X size={16} strokeWidth={2.25}/></button>
-              <button className="lb-prev" onClick={prevPreview} aria-label="Previous" style={{position:'absolute',left:-48,top:'50%',transform:'translateY(-50%)',background:'rgba(255,255,255,.9)',borderRadius:999,padding:'10px 12px',border:'none',cursor:'pointer',display:'flex',zIndex:2}}><ArrowLeft size={16} strokeWidth={2.25}/></button>
-              <button className="lb-next" onClick={nextPreview} aria-label="Next" style={{position:'absolute',right:-48,top:'50%',transform:'translateY(-50%)',background:'rgba(255,255,255,.9)',borderRadius:999,padding:'10px 12px',border:'none',cursor:'pointer',display:'flex',zIndex:2}}><ArrowRight size={16} strokeWidth={2.25}/></button>
-              {(() => {
-                const item = gallery[previewIndex]
-                const src = encodeURI(`${IMG}Latest_Solar_Projects/${item.folder}/${item.file}`)
-                return item.file.toLowerCase().endsWith('.mp4') ? (
-                  <video src={src} style={{width:'100%',height:'100%',maxHeight:'80vh',borderRadius:8}} controls autoPlay />
-                ) : (
-                  <img src={src} style={{width:'100%',height:'auto',maxHeight:'80vh',borderRadius:8,objectFit:'contain'}} />
-                )
-              })()}
-            </div>
-          </div>
-        )}
+        {count<gallery.length&&<button type="button" className="btn-outline" onClick={()=>setCount(c=>c+PAGE_SIZE)}>Load more ({gallery.length-count} more)</button>}
       </section>
-    </div>
+      {isOpen&&(
+        <div className="lb" ref={box} role="dialog" aria-modal="true" aria-label="Project photo" onClick={e=>{if(e.target===e.currentTarget)setOpen(-1)}}>
+          <button type="button" onClick={()=>step(-1)} aria-label="Previous"><ArrowLeft size={20} aria-hidden="true"/></button>
+          {isFilm(gallery[open])?<video key={open} src={shotSrc(gallery[open])} controls autoPlay muted playsInline/>:<img src={shotSrc(gallery[open])} alt={`${GALLERY_FOLDER_LABELS[gallery[open].folder]} project`}/>}
+          <button type="button" onClick={()=>step(1)} aria-label="Next"><ArrowRight size={20} aria-hidden="true"/></button>
+          <button type="button" className="lb-close" onClick={()=>setOpen(-1)} aria-label="Close preview"><X size={20} aria-hidden="true"/></button>
+        </div>
+      )}
+    </>
   )
 }
 
@@ -756,32 +574,16 @@ export function Projects(){
 const BILL_MIN = 500, BILL_MAX = 100000
 
 export function Calculator(){
-  const[type,setType]=useState('home')
-  const[bill,setBill]=useState(3000)
-  const[done,setDone]=useState(false)
-  const[show,setShow]=useState(false)
+  const[type,setType]=useState(draft.type)
+  const[bill,setBill]=useState(draft.bill)
+  const[typing,setTyping]=useState(false)
+  const shownBill=Math.round(useGlide(bill))
 
   // Derived so the figures stay live once the estimate has been run once.
-  const result=useMemo(()=>{
-    const rpu=type==='home'?6.5:8.5
-    const units=bill/rpu
-    const kwp=type==='home'?Math.max(1,parseFloat((units/130).toFixed(1))):Math.max(3,parseFloat((units/100).toFixed(1)))
-    const annUnits=Math.round(kwp*1420)
-    const annSav=Math.round(annUnits*rpu)
-    const area=Math.round(kwp*80)
-    const unitCost = type==='home' ? 70000 : 40000
-    const base=Math.round(kwp*unitCost)
-    const subsidy=(type==='home'&&kwp<=12)?78000:0
-    const eff=Math.max(0,base-subsidy)
-    const payback=eff>0?parseFloat((eff/annSav).toFixed(1)):0
-    const co2=Math.round(annUnits*0.82)
-    const trees=Math.round(co2/21)
-    return{kwp,annUnits,annSav,area,base,subsidy,eff,payback,co2,trees}
-  },[bill,type])
-
-  const calc=()=>{setDone(true);setShow(false);setTimeout(()=>setShow(true),80)}
-
-  const pct=Math.min(100,Math.max(0,((bill-BILL_MIN)/(BILL_MAX-BILL_MIN))*100))
+  const result=useMemo(()=>estimate(bill,type),[bill,type])
+  const life=useMemo(()=>lifetime(result),[result])
+  const after=Math.max(0,Math.round(bill-result.annSav/12))
+  const cut=bill>0?Math.min(100,Math.round((1-after/bill)*100)):0
 
   const fmt = v=>{
     if(v>=10000000){ const n=v/10000000; return (Number.isInteger(n)?n:n.toFixed(1))+'CR' }
@@ -793,229 +595,61 @@ export function Calculator(){
   const residentialOptions=[1000,2000,3000,4000,5000,6000,7000,8000,9000,10000,15000,20000,25000]
   const opts = type==='commercial'?commercialOptions:residentialOptions
 
-  const secondary=[
-    {ic:Sun,   val:`${result.annUnits.toLocaleString('en-IN')} kWh`, label:'Annual Generation'},
-    {ic:Ruler, val:`${result.area} sqft`,                            label:'Roof Area Required'},
-    {ic:Timer, val:`${result.payback} Yrs`,                          label:'Payback Period'},
-    {ic:Leaf,  val:`${result.co2.toLocaleString('en-IN')} kg`,       label:'CO₂ Saved / Year'},
+  const rows=[
+    ['Annual generation',<><Num value={result.annUnits}/> kWh</>],
+    ['Roof area required',<><Num value={result.area}/> sqft</>],
+    ['Payback period',<><Num value={result.payback} digits={1}/> years</>],
+    ['Base price (excl. subsidy & GST)',<Num value={result.base} format={inr}/>],
+    ['PM Surya Ghar subsidy',<span key={`${type}${result.subsidy}`} className="swap">{result.subsidy>0?`− ${inr(result.subsidy)}`:type==='home'?'Not applicable':'N/A (commercial)'}</span>],
+    ['Effective cost *',<Num value={result.eff} format={inr}/>],
+    ['Monthly bill with solar',<>{after===0?'≈ ₹0':<Num value={after} format={inr}/>} <span className="calc-tag"><Num value={cut}/>% lower</span></>],
+    ['Saved over 25 years',<><Num value={life.total} format={inr}/> <span className="calc-tag"><Num value={Number(life.roi.toFixed(1))} digits={1}/>× its cost</span></>],
+    ['CO₂ saved per year',<><Num value={result.co2}/> kg, like planting <Num value={result.trees}/> trees</>],
   ]
+  const along=Math.min(1,Math.max(0,(bill-BILL_MIN)/(BILL_MAX-BILL_MIN)))
 
   return(
-    <div style={{background:'#f8fdf9'}}>
-      <PageHero title="Solar Calculator" subtitle="AI-powered solar savings estimator for Indian rooftop & ground installations." img={`${IMG}calculate.png`} breadcrumb="Solar Calculator"/>
-
-      <section className="section" style={{background:'#fff',maxWidth:1180,margin:'0 auto'}}>
-        <div style={{textAlign:'center',marginBottom:44}}>
-          <div className="badge" style={{marginBottom:14,justifyContent:'center'}}><span className="dot"/>Calculate Your Savings</div>
-          <h2 style={{fontFamily:"'Syne',sans-serif",fontWeight:800,fontSize:'clamp(1.8rem,3.5vw,2.7rem)',color:'#14532d',marginBottom:10}}>Explore Your Solar Potential</h2>
-          <p style={{color:'#6b7280',fontSize:15}}>Enter your monthly electricity bill to get an instant estimate</p>
-        </div>
-
-        <div className="calc-shell">
-          {/* ───────────────── INPUT PANEL ───────────────── */}
-          <div className="calc-panel" style={{background:'#fff',border:'1px solid #e5e7eb',borderRadius:'var(--r-xl)',padding:'32px 30px',boxShadow:'var(--shadow-md)',display:'flex',flexDirection:'column'}}>
-
-            {/* Segmented type control */}
-            <div className="calc-seg" style={{position:'relative',display:'grid',gridTemplateColumns:'1fr 1fr',gap:4,background:'#f0fdf4',border:'1px solid #dcfce7',borderRadius:'var(--r-pill)',padding:4,marginBottom:32}}>
-              <span aria-hidden style={{position:'absolute',top:4,bottom:4,left:4,width:'calc(50% - 6px)',borderRadius:'var(--r-pill)',background:'linear-gradient(135deg,#16a34a,#166534)',boxShadow:'0 8px 18px -8px rgba(22,163,74,.7)',transform:type==='commercial'?'translateX(calc(100% + 4px))':'translateX(0)',transition:'transform .4s cubic-bezier(.16,1,.3,1)'}}/>
-              {[['home',Home,'Residential / Home'],['commercial',Factory,'Commercial / Industrial']].map(([v,Ic,l])=>(
-                <button key={v} onClick={()=>{setType(v)}}
-                  style={{position:'relative',zIndex:1,padding:'11px 12px',borderRadius:'var(--r-pill)',cursor:'pointer',border:'none',background:'transparent',
-                    color:type===v?'#fff':'#15803d',
-                    fontFamily:"'Space Grotesk',sans-serif",fontWeight:600,fontSize:13.5,
-                    display:'flex',alignItems:'center',justifyContent:'center',gap:8,
-                    transition:'color .3s ease'}}>
-                  <Ic size={15} strokeWidth={2}/> {l}
-                </button>
-              ))}
+    <>
+      <PageHero title="Solar Calculator" subtitle="Enter your monthly electricity bill to get an instant estimate for rooftop or ground installations."/>
+      <section className="section">
+        <div className="calc">
+          <div className="calc-in">
+            <div className="seg" role="group" aria-label="Type of property">
+              {[['home','Residential'],['commercial','Commercial / Industrial']].map(([v,l])=><button key={v} type="button" aria-pressed={type===v} onClick={()=>setType(v)}>{l}</button>)}
             </div>
-
-            {/* Bill amount */}
-            <label style={{display:'block',color:'#15803d',fontFamily:"'Space Grotesk',sans-serif",fontSize:11,letterSpacing:2.5,textTransform:'uppercase',fontWeight:600,marginBottom:14}}>Monthly Electricity Bill</label>
-
-            <div className="calc-amount" style={{display:'flex',alignItems:'baseline',gap:4,background:'#f8fdf9',border:'1.5px solid #dcfce7',borderRadius:'var(--r-lg)',padding:'18px 22px',marginBottom:20}}>
-              <span style={{color:'#16a34a',fontSize:26,fontWeight:800,fontFamily:"'Syne',sans-serif",lineHeight:1}}>₹</span>
-              <input type="number" value={bill} onChange={e=>setBill(Number(e.target.value))} aria-label="Monthly electricity bill"
-                style={{flex:1,minWidth:0,border:'none',outline:'none',background:'transparent',fontSize:'clamp(1.7rem,4vw,2.3rem)',fontWeight:800,fontFamily:"'Syne',sans-serif",color:'#14532d',lineHeight:1.1,padding:0}}/>
-              <span style={{color:'#9ca3af',fontSize:12,fontFamily:"'Space Grotesk',sans-serif",whiteSpace:'nowrap'}}>/ month</span>
+            <label htmlFor="bill">Monthly electricity bill</label>
+            <div className="calc-amount">
+              <span>₹</span>
+              <input id="bill" type="number" inputMode="numeric" min="0" value={typing?bill:shownBill} onFocus={()=>setTyping(true)} onBlur={()=>setTyping(false)} onChange={e=>setBill(Number(e.target.value))}/>
+              <small>per month</small>
             </div>
-
-            {/* Slider */}
-            <input className="calc-range" type="range" min={BILL_MIN} max={BILL_MAX} step={500} value={Math.min(bill,BILL_MAX)}
-              onChange={e=>setBill(Number(e.target.value))}
-              style={{'--pct':`${pct}%`}}/>
-            <div style={{display:'flex',justifyContent:'space-between',color:'#9ca3af',fontSize:11,marginTop:4,marginBottom:28,fontFamily:"'Space Grotesk',sans-serif"}}>
-              <span>₹500</span><span>₹1,00,000</span>
+            <div className="slide" style={{'--along':along}}>
+              <input type="range" aria-label="Monthly electricity bill slider" min={BILL_MIN} max={BILL_MAX} step={500} value={Math.min(bill,BILL_MAX)} onChange={e=>setBill(Number(e.target.value))}/>
+              <span aria-hidden="true"/>
             </div>
-
-            {/* Quick picks */}
-            <div style={{color:'#9ca3af',fontFamily:"'Space Grotesk',sans-serif",fontSize:10.5,letterSpacing:2,textTransform:'uppercase',marginBottom:11,fontWeight:600}}>Quick Select</div>
-            <div style={{display:'flex',flexWrap:'wrap',gap:7,marginBottom:26}}>
-              {opts.map(v=> (
-                <button key={v} className="calc-chip" onClick={()=>setBill(v)}
-                  style={{padding:'7px 14px',borderRadius:'var(--r-pill)',cursor:'pointer',
-                    border:`1.5px solid ${bill===v?'#16a34a':'#e5e7eb'}`,
-                    background:bill===v?'#f0fdf4':'#fff',
-                    color:bill===v?'#16a34a':'#6b7280',
-                    fontFamily:"'Space Grotesk',sans-serif",fontSize:12.5,fontWeight:bill===v?700:400}}>
-                  ₹{fmt(v)}
-                </button>
-              ))}
+            <div className="calc-ends"><span>₹500</span><span>₹1,00,000</span></div>
+            <span id="quick">Quick select</span>
+            <div className="chips" key={type} role="group" aria-labelledby="quick">
+              {opts.map((v,i)=><button key={v} type="button" className="calc-chip" style={{'--i':i}} aria-pressed={bill===v} onClick={()=>setBill(v)}>₹{fmt(v)}</button>)}
             </div>
-
-            <button className="btn-primary" onClick={calc} style={{width:'100%',padding:'16px',borderRadius:'var(--r-md)',fontSize:15.5,marginTop:'auto'}}>
-              <Zap size={18} strokeWidth={2}/>Calculate My Solar Savings
-            </button>
+            <LifeChart life={life}/>
           </div>
-
-          {/* ───────────────── RESULTS PANEL ───────────────── */}
-          <div className="calc-panel">
-            {!done ? (
-              <div className="calc-empty" style={{height:'100%',minHeight:420,background:'#f8fdf9',border:'1.5px dashed #bbf7d0',borderRadius:'var(--r-xl)',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',textAlign:'center',padding:'40px 32px'}}>
-                <div style={{width:72,height:72,borderRadius:'50%',background:'#f0fdf4',border:'1px solid #bbf7d0',display:'flex',alignItems:'center',justifyContent:'center',marginBottom:20}}>
-                  <Zap size={28} strokeWidth={1.75} color="#16a34a"/>
-                </div>
-                <h3 style={{fontFamily:"'Syne',sans-serif",fontWeight:700,color:'#14532d',fontSize:19,marginBottom:10}}>Your Solar Estimate</h3>
-                <p style={{color:'#6b7280',fontSize:13.5,lineHeight:1.8,maxWidth:280}}>Enter your monthly electricity bill to get an instant estimate</p>
-              </div>
-            ) : (
-              <div style={{display:'flex',flexDirection:'column',gap:14,height:'100%',opacity:show?1:0,transform:show?'translateY(0)':'translateY(14px)',transition:'opacity .5s ease, transform .5s cubic-bezier(.16,1,.3,1)'}}>
-
-                {/* Headline metrics */}
-                <div style={{background:'linear-gradient(135deg,#14532d,#166534 55%,#15803d)',borderRadius:'var(--r-xl)',padding:'30px 30px 28px',position:'relative',overflow:'hidden',boxShadow:'var(--shadow-lg)'}}>
-                  <div style={{position:'absolute',inset:0,backgroundImage:'radial-gradient(circle at 1px 1px,rgba(255,255,255,.07) 1px,transparent 0)',backgroundSize:'26px 26px',pointerEvents:'none'}}/>
-                  <div style={{position:'absolute',top:'-45%',right:'-15%',width:280,height:280,borderRadius:'50%',background:'radial-gradient(circle,rgba(74,222,128,.28),transparent 70%)',pointerEvents:'none'}}/>
-
-                  <div style={{position:'relative',display:'inline-flex',alignItems:'center',gap:7,padding:'5px 13px',background:'rgba(255,255,255,.14)',border:'1px solid rgba(255,255,255,.26)',borderRadius:'var(--r-pill)',color:'#fff',fontSize:10,letterSpacing:2,textTransform:'uppercase',fontWeight:700,fontFamily:"'Space Grotesk',sans-serif",marginBottom:20}}>
-                    <span style={{width:5,height:5,borderRadius:'50%',background:'#4ade80',boxShadow:'0 0 8px 2px rgba(74,222,128,.8)'}}/>Your Solar Estimate
-                  </div>
-
-                  <div style={{position:'relative',display:'grid',gridTemplateColumns:'1fr 1fr',gap:20}}>
-                    <div>
-                      <div style={{display:'flex',alignItems:'center',gap:7,color:'#bbf7d0',fontSize:10,letterSpacing:1.4,textTransform:'uppercase',fontFamily:"'Space Grotesk',sans-serif",marginBottom:8}}>
-                        <Zap size={13} strokeWidth={2}/>Ideal System Size
-                      </div>
-                      <div style={{fontFamily:"'Syne',sans-serif",fontWeight:800,color:'#fff',fontSize:'clamp(1.7rem,3.4vw,2.4rem)',lineHeight:1,letterSpacing:'-.02em'}}>{result.kwp} kW</div>
-                    </div>
-                    <div>
-                      <div style={{display:'flex',alignItems:'center',gap:7,color:'#bbf7d0',fontSize:10,letterSpacing:1.4,textTransform:'uppercase',fontFamily:"'Space Grotesk',sans-serif",marginBottom:8}}>
-                        <IndianRupee size={13} strokeWidth={2}/>Annual Savings
-                      </div>
-                      <div style={{fontFamily:"'Syne',sans-serif",fontWeight:800,color:'#4ade80',fontSize:'clamp(1.7rem,3.4vw,2.4rem)',lineHeight:1,letterSpacing:'-.02em'}}>₹{result.annSav.toLocaleString('en-IN')}</div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Secondary metrics */}
-                <div className="calc-metrics" style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12}}>
-                  {secondary.map((m,i)=>(
-                    <div key={i} className="calc-metric" style={{background:'#fff',border:'1px solid #e5e7eb',borderRadius:'var(--r-md)',padding:'18px 18px'}}>
-                      <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:10}}>
-                        <span style={{width:30,height:30,borderRadius:9,background:'#f0fdf4',border:'1px solid #bbf7d0',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
-                          <m.ic size={15} strokeWidth={1.9} color="#16a34a"/>
-                        </span>
-                        <span style={{color:'#6b7280',fontSize:10,letterSpacing:1.2,textTransform:'uppercase',fontFamily:"'Space Grotesk',sans-serif",lineHeight:1.3}}>{m.label}</span>
-                      </div>
-                      <div style={{fontFamily:"'Syne',sans-serif",fontWeight:800,color:'#14532d',fontSize:'clamp(1rem,2vw,1.3rem)'}}>{m.val}</div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Cost breakdown */}
-                <div className="calc-cost" style={{background:'#fff',border:'1px solid #e5e7eb',borderRadius:'var(--r-lg)',padding:'24px 26px'}}>
-                  <h4 style={{fontFamily:"'Syne',sans-serif",fontWeight:700,color:'#14532d',fontSize:15.5,marginBottom:16,display:'flex',alignItems:'center',gap:9}}><Lightbulb size={17} strokeWidth={2}/>Cost Breakdown</h4>
-                  {[
-                    ['Base Price (Excl. Subsidy & GST)',`₹${result.base.toLocaleString('en-IN')}`,'#374151'],
-                    ['PM Surya Ghar Govt. Subsidy',result.subsidy>0?`− ₹${result.subsidy.toLocaleString('en-IN')}`:'N/A (Commercial)','#16a34a'],
-                  ].map(([label,val,col],i)=>(
-                    <div key={i} style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,padding:'11px 0',borderBottom:'1px solid #f3f4f6'}}>
-                      <span style={{color:'#6b7280',fontSize:13}}>{label}</span>
-                      <span style={{color:col,fontWeight:600,fontFamily:"'Syne',sans-serif",fontSize:14,whiteSpace:'nowrap'}}>{val}</span>
-                    </div>
-                  ))}
-                  <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,padding:'15px 18px',background:'linear-gradient(135deg,#f0fdf4,#dcfce7)',borderRadius:'var(--r-md)',border:'1px solid #bbf7d0',marginTop:14}}>
-                    <span style={{fontFamily:"'Space Grotesk',sans-serif",fontWeight:600,color:'#14532d',fontSize:14}}>Effective Cost *</span>
-                    <span style={{fontFamily:"'Syne',sans-serif",fontWeight:800,color:'#16a34a',fontSize:20,whiteSpace:'nowrap'}}>₹{result.eff.toLocaleString('en-IN')}</span>
-                  </div>
-                </div>
-
-                {/* Trees */}
-                <div style={{display:'flex',alignItems:'center',gap:13,padding:'16px 20px',background:'#f0fdf4',border:'1px solid #bbf7d0',borderRadius:'var(--r-md)'}}>
-                  <TreePine size={26} strokeWidth={1.75} color="#16a34a" style={{flexShrink:0}}/>
-                  <span style={{color:'#374151',fontSize:13,lineHeight:1.7}}>Your system saves <strong style={{color:'#16a34a'}}>{result.co2.toLocaleString('en-IN')} kg</strong> CO₂/year — equal to planting <strong style={{color:'#16a34a'}}>{result.trees} trees</strong>!</span>
-                </div>
-
-                <p style={{color:'#9ca3af',fontSize:11.5,lineHeight:1.7}}>* Taxes &amp; net-metering charges extra. PM Surya Ghar subsidy for residential ≤10 kW. Estimates vary by location and site conditions.</p>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Map for Contact */}
-        <div style={{marginTop:32}}>
-          <div style={{borderRadius:'var(--r-lg)',overflow:'hidden',boxShadow:'var(--shadow-md)',border:'1px solid #e5e7eb'}}>
-            <iframe
-              title="GreenChip Office Location"
-              src="https://www.google.com/maps?q=17.4251103,78.4031862&z=17&output=embed"
-              width="100%"
-              height="360"
-              style={{border:0,display:'block'}}
-              allowFullScreen=""
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
+          <div className="calc-out field" aria-live="polite">
+            <dl className="calc-big">
+              <div><dt>Ideal system size</dt><dd><Num value={result.kwp} digits={1}/> kW</dd></div>
+              <div><dt>Annual savings</dt><dd><Num value={result.annSav} format={inr}/></dd></div>
+            </dl>
+            <dl className="calc-rows">{rows.map(([l,v])=><div key={l}><dt>{l}</dt><dd>{v}</dd></div>)}</dl>
+            <small>* Taxes &amp; net-metering charges extra. 25-year figures assume tariffs rise {ESC*100}% and output falls {DEG*100}% a year. PM Surya Ghar subsidy for residential ≤10 kW. Estimates vary by location and site conditions.</small>
           </div>
         </div>
       </section>
-
-      <style>{`
-        .calc-shell{display:grid;grid-template-columns:1.05fr 1fr;gap:22px;align-items:stretch}
-        .calc-shell > .calc-panel{height:100%}
-
-        /* Hide the number input spinners so the big figure stays clean */
-        .calc-amount input::-webkit-outer-spin-button,
-        .calc-amount input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-        .calc-amount input[type=number]{-moz-appearance:textfield}
-        .calc-amount{transition:border-color .25s ease,box-shadow .25s ease}
-        .calc-amount:focus-within{border-color:#16a34a;box-shadow:0 0 0 4px rgba(34,197,94,.14)}
-
-        /* Custom range slider — filled track in brand green */
-        .calc-range{-webkit-appearance:none;appearance:none;width:100%;background:transparent;height:24px;cursor:pointer;display:block}
-        .calc-range:focus{outline:none}
-        .calc-range::-webkit-slider-runnable-track{
-          height:8px;border-radius:99px;
-          background:linear-gradient(90deg,#16a34a 0%,#4ade80 var(--pct),#e5e7eb var(--pct),#e5e7eb 100%);
-        }
-        .calc-range::-webkit-slider-thumb{
-          -webkit-appearance:none;appearance:none;
-          width:22px;height:22px;border-radius:50%;margin-top:-7px;
-          background:#fff;border:3px solid #16a34a;
-          box-shadow:0 4px 10px -2px rgba(22,163,74,.5);
-          transition:transform .2s cubic-bezier(.16,1,.3,1),box-shadow .2s ease;
-        }
-        .calc-range:hover::-webkit-slider-thumb{transform:scale(1.12)}
-        .calc-range:active::-webkit-slider-thumb{transform:scale(1.2);box-shadow:0 0 0 6px rgba(34,197,94,.18)}
-        .calc-range::-moz-range-track{height:8px;border-radius:99px;background:#e5e7eb}
-        .calc-range::-moz-range-progress{height:8px;border-radius:99px;background:linear-gradient(90deg,#16a34a,#4ade80)}
-        .calc-range::-moz-range-thumb{
-          width:18px;height:18px;border-radius:50%;
-          background:#fff;border:3px solid #16a34a;
-          box-shadow:0 4px 10px -2px rgba(22,163,74,.5);
-        }
-
-        @media(max-width:960px){
-          .calc-shell{grid-template-columns:1fr;gap:18px}
-          .calc-empty{min-height:260px!important}
-        }
-        @media(max-width:600px){
-          .calc-metrics{grid-template-columns:1fr!important}
-          .calc-cost{padding:20px!important}
-        }
-      `}</style>
-    </div>
+      <section className="section flush"><OfficeMap/></section>
+    </>
   )
 }
 
+/* ══ BLOGS ════════════════════════════════════ */
 /* ══ BLOGS ══════════════════════════════════ */
 // Pulls the <article> body out of a blog HTML file and drops its <h1> (PageHero shows the title)
 const articleBody = raw => (raw.match(/<article[^>]*>([\s\S]*?)<\/article>/)?.[1] ?? raw).replace(/<h1[^>]*>[\s\S]*?<\/h1>/, '')
@@ -1027,80 +661,21 @@ export const BLOG_POSTS = BLOGS.map(b => b.file ? { ...b, html: articleBody(BLOG
 
 export function Blogs({ setPage }){
   return(
-    <div style={{background:'#f8fdf9'}}>
-      <PageHero title="Blogs" subtitle="Insights, updates and stories from the GreenChip Energy team." breadcrumb="Blogs"/>
-      <section className="section" style={{background:'#fff'}}>
-        <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:28}} className="blog-card-grid">
-          {BLOG_POSTS.map((post,i)=>(
-            <div
-              key={post.slug}
-              className="o-card blog-card card"
-              style={{background:'#fff',border:'1px solid #bbf7d0',borderRadius:'var(--r-lg)',overflow:'hidden',animationDelay:`${i*.12}s`,cursor:'pointer'}}
-              onClick={()=>setPage?.(post.page)}
-            >
-              <div className="media-zoom" style={{aspectRatio:'16/10',position:'relative',overflow:'hidden'}}>
-                <img
-                  src={`${IMG}${post.img}`}
-                  alt={post.title}
-                  style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover',transition:'transform .5s ease'}}
-                />
-                <div style={{position:'absolute',inset:0,background:'linear-gradient(to top,rgba(10,40,15,.55) 0%,transparent 55%)'}}/>
-                <div style={{position:'absolute',top:14,left:14,padding:'4px 12px',background:'rgba(255,255,255,.92)',borderRadius:100,color:'#15803d',fontSize:11,fontFamily:"'Space Grotesk',sans-serif",fontWeight:600}}>{post.tag}</div>
-              </div>
-              <div style={{padding:'22px 22px 26px'}}>
-                <div style={{display:'flex',alignItems:'center',gap:9,marginBottom:10,color:'#6b7280',fontSize:12}}>
-                  <Clock size={13} strokeWidth={2.25}/>{post.readTime ?? readTime(post.html)}<span style={{color:'#d1d5db'}}>•</span>{post.date}
-                </div>
-                <h3 style={{fontFamily:"'Syne',sans-serif",fontWeight:700,fontSize:17,color:'#14532d',marginBottom:10,lineHeight:1.35}}>{post.title}</h3>
-                <p style={{color:'#6b7280',fontSize:13.5,lineHeight:1.8,marginBottom:16}}>{post.excerpt}</p>
-                <a
-                  href={pathForPage(post.page)}
-                  className="btn-primary"
-                  onClick={e=>{e.preventDefault();e.stopPropagation();setPage?.(post.page)}}
-                  style={{padding:'9px 20px',fontSize:12.5,borderRadius:8,display:'inline-flex',alignItems:'center',gap:7,textDecoration:'none'}}
-                >
-                  Read More <ArrowRight size={14} strokeWidth={2.25}/>
-                </a>
-              </div>
-            </div>
-          ))}
-          {/* Coming Soon cards only fill out the last row of the grid */}
-          {Array.from({length:(3-BLOG_POSTS.length%3)%3},(_,i)=>i+1).map((n,i)=>(
-            <div key={n} className="o-card blog-card" style={{background:'#f0fdf4',border:'1px solid #bbf7d0',borderRadius:'var(--r-lg)',overflow:'hidden',animationDelay:`${(i+BLOG_POSTS.length)*.12}s`}}>
-              <div style={{aspectRatio:'16/10',position:'relative',overflow:'hidden'}}>
-                <img
-                  className="blog-card-img"
-                  src={`${IMG}gallery-${n}.jpg`}
-                  alt=""
-                  style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover'}}
-                />
-                <div style={{position:'absolute',inset:0,background:'linear-gradient(135deg,rgba(20,83,45,.55),rgba(22,163,74,.35))'}}/>
-                <div style={{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center'}}>
-                  <Sun size={34} strokeWidth={1.5} color="#fff" style={{opacity:.85}}/>
-                </div>
-              </div>
-              <div style={{padding:'22px 22px 26px'}}>
-                <div className="badge" style={{marginBottom:14}}><span className="dot dot-blink"/>Coming Soon</div>
-                <div style={{height:14,borderRadius:6,background:'#bbf7d0',opacity:.6,marginBottom:10,width:'85%'}}/>
-                <div style={{height:10,borderRadius:6,background:'#bbf7d0',opacity:.4,marginBottom:8,width:'100%'}}/>
-                <div style={{height:10,borderRadius:6,background:'#bbf7d0',opacity:.4,width:'60%'}}/>
-              </div>
-            </div>
+    <>
+      <PageHero title="Blogs" subtitle="Insights, updates and stories from the GreenChip Energy team."/>
+      <section className="section">
+        <div className="pic-grid">
+          {BLOG_POSTS.map(post=>(
+            <PageLink key={post.slug} to={post.page} setPage={setPage} className="pic-card wide">
+              <div className="photo"><img src={`${IMG}${post.img}`} alt="" loading="lazy"/></div>
+              <p className="meta">{post.tag}, {post.date}, {post.readTime ?? readTime(post.html)}</p>
+              <h2>{post.title}</h2>
+              <p>{post.excerpt}</p>
+            </PageLink>
           ))}
         </div>
       </section>
-      <style>{`
-        @media(max-width:900px){.blog-card-grid{grid-template-columns:1fr 1fr!important;gap:20px!important}}
-        @media(max-width:600px){.blog-card-grid{grid-template-columns:1fr!important;gap:18px!important}}
-
-        .blog-card{opacity:0;animation:blogCardIn .6s ease both}
-        @keyframes blogCardIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
-
-        .blog-card-img{filter:blur(6px);transform:scale(1.08);opacity:0;animation:blogImgIn 1s ease forwards;animation-delay:.15s}
-        @keyframes blogImgIn{from{filter:blur(6px);opacity:0}to{filter:blur(2px);opacity:1}}
-        .blog-card:hover .blog-card-img{filter:blur(0px);transform:scale(1.12);transition:filter .5s ease,transform .5s ease}
-      `}</style>
-    </div>
+    </>
   )
 }
 
@@ -1110,72 +685,20 @@ export function Blogs({ setPage }){
 ══════════════════════════════════════════════════════════════ */
 export function BlogPost({ post, setPage }){
   return (
-    <div style={{ background: '#f8fdf9' }}>
-      <PageHero
-        title={post.title}
-        subtitle={`By GreenChip Energy · ${post.date} · ${readTime(post.html)}`}
-        img={`${IMG_BASE}${post.img}`}
-        breadcrumb={`Blogs → ${post.tag}`}
-      />
-
-      <Sec bg="#fff">
-        <div style={{ maxWidth: 820, margin: '0 auto' }}>
-          <button className="btn-outline" onClick={() => setPage('blogs')} style={{ padding: '9px 20px', fontSize: 12.5, borderRadius: 8, display: 'inline-flex', alignItems: 'center', gap: 7, marginBottom: 32 }}>
-            <ArrowLeft size={14} strokeWidth={2.25}/>Back to Blogs
-          </button>
-
+    <>
+      <PageHero title={post.title} subtitle={`By GreenChip Energy, ${post.date}, ${readTime(post.html)}`} img={`${IMG_BASE}${post.img}`} breadcrumb={`Blogs → ${post.tag}`} whole/>
+      <section className="section">
+        <div className="article">
+          <PageLink to="blogs" setPage={setPage} className="text-link">Back to blogs</PageLink>
           <div className="blog-prose" dangerouslySetInnerHTML={{ __html: post.html }}/>
-
-          <div style={{ background: 'linear-gradient(135deg,#14532d,#166534)', borderRadius: 20, padding: '40px 40px', textAlign: 'center', margin: '44px 0 8px' }}>
-            <h3 style={{ fontFamily: "'Syne',sans-serif", fontWeight: 800, color: '#fff', fontSize: 'clamp(1.3rem,2.5vw,1.7rem)', marginBottom: 12 }}>
-              Planning a Solar or Energy Infrastructure Project?
-            </h3>
-            <p style={{ color: 'rgba(255,255,255,.85)', fontSize: 14.5, maxWidth: 560, margin: '0 auto 24px', lineHeight: 1.85 }}>
-              Talk to the GreenChip Energy team about design, procurement, installation, and long-term asset management.
-            </p>
-            <button className="btn-white" onClick={() => setPage('contact')} style={{ padding: '12px 30px', fontSize: 13.5, borderRadius: 8, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-              Contact Us <ArrowRight size={15} strokeWidth={2.25}/>
-            </button>
+          <div className="banner field">
+            <h3>Planning a solar or energy infrastructure project?</h3>
+            <p>Talk to the GreenChip Energy team about design, procurement, installation, and long-term asset management.</p>
+            <PageLink to="contact" setPage={setPage} className="btn-white">Contact us</PageLink>
           </div>
         </div>
-      </Sec>
-
-      <style>{`
-        .blog-prose{color:#374151;font-size:14.5px;line-height:1.95}
-        .blog-prose h2{font-family:'Syne',sans-serif;font-weight:700;font-size:22px;color:#14532d;margin:40px 0 14px;padding-bottom:8px;border-bottom:2px solid #dcfce7;scroll-margin-top:120px}
-        .blog-prose h3{font-family:'Syne',sans-serif;font-weight:700;font-size:17px;color:#14532d;margin:28px 0 10px;scroll-margin-top:120px}
-        .blog-prose p{margin:0 0 18px}
-        .blog-prose .lead{font-size:16px;line-height:1.9}
-        .blog-prose a{color:#15803d;font-weight:600;text-decoration:none}
-        .blog-prose a:hover{text-decoration:underline}
-        .blog-prose ul,.blog-prose ol{padding-left:22px;margin:0 0 20px}
-        .blog-prose li{margin:0 0 8px;line-height:1.8}
-        .blog-prose li::marker{color:#16a34a;font-weight:700}
-        .blog-prose strong{color:#14532d}
-        .blog-prose hr{border:none;border-top:1px solid #e5e7eb;margin:32px 0}
-        .blog-prose .blog-infographic{margin:8px 0 28px;text-align:center}
-        .blog-prose .blog-infographic img{max-width:100%;height:auto;border-radius:12px;border:1px solid #d1fae5}
-        .blog-prose .table-wrap{overflow-x:auto;margin:22px 0}
-        .blog-prose table{width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.6;margin:22px 0}
-        .blog-prose .table-wrap table{margin:0}
-        .blog-prose th,.blog-prose td{border:1px solid #d1fae5;padding:10px 13px;text-align:left;vertical-align:top}
-        .blog-prose th{background:#f0fdf4;color:#14532d;font-weight:700}
-        .blog-prose .callout{background:#f0fdf4;border-left:4px solid #16a34a;border-radius:12px;padding:20px 24px;margin:18px 0 28px;color:#14532d}
-        .blog-prose .client-grid{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
-        .blog-prose .client-tag{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:100px;padding:5px 14px;font-size:12.5px;font-weight:600;color:#14532d}
-        .blog-prose .capability-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:20px 0 28px}
-        .blog-prose .capability{background:#fff;border:1px solid #d1fae5;border-radius:12px;padding:16px 18px;line-height:1.7}
-        .blog-prose .capability strong{display:block;margin-bottom:4px}
-        .blog-prose .capability span{font-size:13px;color:#6b7280}
-        .blog-prose .cta{background:linear-gradient(135deg,#14532d,#166534);color:rgba(255,255,255,.88);border-radius:20px;padding:32px 28px;text-align:center;margin:36px 0}
-        .blog-prose .cta h3{color:#fff;margin-top:0}
-        .blog-prose .cta a.btn{display:inline-block;background:#fff;color:#14532d;padding:11px 26px;border-radius:8px;margin-top:6px}
-        .blog-prose .faq-item{border-bottom:1px solid #e5e7eb;padding:6px 0 2px}
-        .blog-prose .faq-item h3{margin-top:14px}
-        .blog-prose .note{background:#f3f4f6;border-radius:10px;padding:18px 22px;font-size:12.5px;color:#6b7280;line-height:1.8;margin-top:30px}
-        .blog-prose .note strong{color:#374151}
-      `}</style>
-    </div>
+      </section>
+    </>
   )
 }
 
@@ -1215,27 +738,28 @@ export function BlogFullEnergyStack({ setPage }){
   ]
 
   return (
-    <div style={{ background: '#f8fdf9' }}>
+    <div style={{ background: 'var(--color-paper)' }}>
       <PageHero
         title="From Generation to Grid: GreenChip Energy's Full Energy Infrastructure Stack"
-        subtitle="By GreenChip Energy · Updated August 2026 · 9 min read"
+        subtitle="By GreenChip Energy, updated August 2026, 9 min read"
         img={`${IMG_BASE}blog-full-energy-infrastructure-stack-2026.jpeg`}
         breadcrumb="Blogs → Full Energy Infrastructure Stack"
+        whole
       />
 
-      <Sec bg="#fff">
+      <Sec bg="var(--color-paper)">
         <div style={{ maxWidth: 820, margin: '0 auto' }}>
-          <button className="btn-outline" onClick={() => setPage('blogs')} style={{ padding: '9px 20px', fontSize: 12.5, borderRadius: 8, display: 'inline-flex', alignItems: 'center', gap: 7, marginBottom: 32 }}>
+          <button className="btn-outline" onClick={() => setPage('blogs')}>
             <ArrowLeft size={14} strokeWidth={2.25}/>Back to Blogs
           </button>
 
-          <p style={{ color: '#374151', fontSize: 16, lineHeight: 1.9, marginBottom: 30 }}>
+          <p style={{ color: 'var(--color-ink-2)', fontSize: 16, lineHeight:1.6, marginBottom: 30 }}>
             Most renewable energy providers specialize in one link of the chain — panel installation, or battery supply, or grid connection work. Coordinating across separate vendors for each piece is exactly where many energy infrastructure projects lose time and accountability. GreenChip Energy is built to span the entire chain itself.
           </p>
 
           <H3>A Genuinely Broad Core Focus</H3>
-          <div style={{ background: '#f0fdf4', borderLeft: '4px solid #16a34a', borderRadius: 12, padding: '22px 26px', margin: '18px 0 30px' }}>
-            <p style={{ color: '#14532d', fontWeight: 600, fontSize: 14.5, lineHeight: 1.85, margin: 0 }}>
+          <div style={{ background: 'var(--color-paper-2)', borderLeft: '4px solid var(--color-accent)', borderRadius:'var(--radius-card)', padding: '22px 26px', margin: '18px 0 30px' }}>
+            <p style={{ color: 'var(--color-ink)', fontWeight: 600, fontSize: 16, lineHeight:1.6, margin: 0 }}>
               Headquartered in Hyderabad, we work across Pan India and provide sustainable, cost efficient and resilient solutions as a service to commercial and industrial customers. We have a core initial focus on Solar energy On Grid, Off Grid, Battery energy storage system, Distributed Renewable energy and Green Hydrogen.
             </p>
           </div>
@@ -1244,9 +768,9 @@ export function BlogFullEnergyStack({ setPage }){
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginBottom: 30 }}>
             {stack.map((s, i) => (
               <div key={i} className="card-flat o-card" style={{ padding: '22px 24px' }}>
-                <div style={{ width: 30, height: 30, borderRadius: '50%', background: '#16a34a', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 13, marginBottom: 10, fontFamily: "'Space Grotesk',sans-serif" }}>{i + 1}</div>
-                <h4 style={{ fontFamily: "'Syne',sans-serif", fontWeight: 700, color: '#14532d', fontSize: 15.5, marginBottom: 8 }}>{s.title}</h4>
-                <p style={{ color: '#6b7280', fontSize: 13.5, lineHeight: 1.82, margin: 0 }}>{s.desc}</p>
+                <div style={{ width: 30, height: 30, borderRadius: '50%', background: 'var(--color-accent)', color: 'var(--color-paper)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight:600, fontSize: 16, marginBottom: 10, }}>{i + 1}</div>
+                <h4 style={{ fontWeight:600, color: 'var(--color-ink)', fontSize: 16, marginBottom: 8 }}>{s.title}</h4>
+                <p style={{ color: 'var(--color-ink-2)', fontSize: 16, lineHeight:1.6, margin: 0 }}>{s.desc}</p>
               </div>
             ))}
           </div>
@@ -1257,8 +781,8 @@ export function BlogFullEnergyStack({ setPage }){
           </Body>
 
           <H3>Investor-Facing Infrastructure Support Too</H3>
-          <div style={{ background: '#f0fdf4', borderLeft: '4px solid #16a34a', borderRadius: 12, padding: '22px 26px', margin: '18px 0 30px' }}>
-            <p style={{ color: '#14532d', fontWeight: 600, fontSize: 14.5, lineHeight: 1.85, margin: 0 }}>
+          <div style={{ background: 'var(--color-paper-2)', borderLeft: '4px solid var(--color-accent)', borderRadius:'var(--radius-card)', padding: '22px 26px', margin: '18px 0 30px' }}>
+            <p style={{ color: 'var(--color-ink)', fontWeight: 600, fontSize: 16, lineHeight:1.6, margin: 0 }}>
               We support investors for energy transition infrastructure assets for Industry decarbonisation. This reflects a role extending beyond direct client project delivery alone — supporting the broader financial infrastructure behind energy transition projects, relevant to investors specifically focused on decarbonisation assets.
             </p>
           </div>
@@ -1267,8 +791,8 @@ export function BlogFullEnergyStack({ setPage }){
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 30 }}>
             {comparison.map(([without, wth], i) => (
               <div key={i} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }} className="o-blog-compare">
-                <div style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 10, padding: '14px 16px', color: '#7f1d1d', fontSize: 13, lineHeight: 1.7 }}>{without}</div>
-                <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 10, padding: '14px 16px', color: '#14532d', fontSize: 13, lineHeight: 1.7 }}>{wth}</div>
+                <div style={{ background: 'var(--color-error-paper)', border: '1px solid var(--color-rule)', borderRadius:'var(--radius-control)', padding: '14px 16px', color: 'var(--color-error)', fontSize: 16, lineHeight:1.6 }}>{without}</div>
+                <div style={{ background: 'var(--color-paper-2)', border: '1px solid var(--color-rule)', borderRadius:'var(--radius-control)', padding: '14px 16px', color: 'var(--color-ink)', fontSize: 16, lineHeight:1.6 }}>{wth}</div>
               </div>
             ))}
           </div>
@@ -1286,14 +810,14 @@ export function BlogFullEnergyStack({ setPage }){
           <H3>A Practical Checklist for Evaluating a Full-Stack Energy Infrastructure Partner</H3>
           <NList items={checklist}/>
 
-          <div style={{ background: 'linear-gradient(135deg,#14532d,#166534)', borderRadius: 20, padding: '40px 40px', textAlign: 'center', margin: '36px 0' }}>
-            <h3 style={{ fontFamily: "'Syne',sans-serif", fontWeight: 800, color: '#fff', fontSize: 'clamp(1.3rem,2.5vw,1.7rem)', marginBottom: 12 }}>
+          <div style={{ background: 'var(--color-field)', borderRadius:'var(--radius-card)', padding: 'var(--space-xl)', margin: '36px 0' }}>
+            <h3 style={{ fontWeight:600, color: 'var(--color-paper)', fontSize: 'clamp(1.3rem,2.5vw,1.7rem)', marginBottom: 12 }}>
               Work With a Provider Spanning the Full Energy Infrastructure Chain
             </h3>
-            <p style={{ color: 'rgba(255,255,255,.85)', fontSize: 14.5, maxWidth: 560, margin: '0 auto 24px', lineHeight: 1.85 }}>
+            <p style={{ color: 'var(--color-on-field-2)', fontSize: 16, maxWidth: 560, margin: '0 0 24px', lineHeight:1.6 }}>
               Solar generation, asset management, battery storage, green hydrogen, Bio-CNG, and substation transmission — all from one accountable partner.
             </p>
-            <button className="btn-white" onClick={() => setPage('contact')} style={{ padding: '12px 30px', fontSize: 13.5, borderRadius: 8, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+            <button className="btn-white" onClick={() => setPage('contact')}>
               Explore GreenChip Energy <ArrowRight size={15} strokeWidth={2.25}/>
             </button>
           </div>
@@ -1301,9 +825,9 @@ export function BlogFullEnergyStack({ setPage }){
           <H3>Frequently Asked Questions</H3>
           <div style={{ display: 'flex', flexDirection: 'column', marginBottom: 30 }}>
             {faqs.map((f, i) => (
-              <div key={i} style={{ borderBottom: '1px solid #e5e7eb', padding: '18px 0' }}>
-                <h4 style={{ fontFamily: "'Syne',sans-serif", fontWeight: 700, color: '#14532d', fontSize: 15, marginBottom: 8 }}>{f.q}</h4>
-                <p style={{ color: '#6b7280', fontSize: 13.5, lineHeight: 1.8, margin: 0 }}>{f.a}</p>
+              <div key={i} style={{ borderBottom: '1px solid var(--color-rule)', padding: '18px 0' }}>
+                <h4 style={{ fontWeight:600, color: 'var(--color-ink)', fontSize: 16, marginBottom: 8 }}>{f.q}</h4>
+                <p style={{ color: 'var(--color-ink-2)', fontSize: 16, lineHeight:1.6, margin: 0 }}>{f.a}</p>
               </div>
             ))}
           </div>
@@ -1316,8 +840,8 @@ export function BlogFullEnergyStack({ setPage }){
             With genuine breadth across the full energy infrastructure chain, backed by real industrial trust and government-level approval for its highest-stakes transmission work, GreenChip Energy offers commercial, industrial, and public sector clients a genuinely integrated path from generation to grid.
           </Body>
 
-          <div style={{ background: '#f3f4f6', borderRadius: 10, padding: '18px 22px', fontSize: 12.5, color: '#6b7280', lineHeight: 1.8, marginTop: 30 }}>
-            <strong style={{ color: '#374151' }}>Note:</strong> This article reflects the services and information published by GreenChip Energy on greenchipenergy.com at the time of writing. Service availability and project scope may vary; please contact GreenChip Energy directly for current details relevant to your specific project.
+          <div style={{ background: 'var(--color-paper-2)', borderRadius:'var(--radius-control)', padding: '18px 22px', fontSize: 16, color: 'var(--color-ink-2)', lineHeight:1.6, marginTop: 30 }}>
+            <strong style={{ color: 'var(--color-ink-2)' }}>Note:</strong> This article reflects the services and information published by GreenChip Energy on greenchipenergy.com at the time of writing. Service availability and project scope may vary; please contact GreenChip Energy directly for current details relevant to your specific project.
           </div>
         </div>
       </Sec>
@@ -1329,118 +853,47 @@ export function BlogFullEnergyStack({ setPage }){
 
 export function Careers(){
   const[open,setOpen]=useState(null)
-  const[ref,vis]=useReveal()
+  const perks=[['Impact','Work on projects powering thousands of homes'],['Growth','Fast-track your career in renewable energy'],['Culture','Collaborative, purpose-driven team'],['Innovation','Solar, storage & hydrogen technology']]
   return(
-    <div style={{background:'#f8fdf9'}}>
-      <PageHero title="Careers" subtitle="Join us in powering India's clean energy revolution." img={`${IMG}carear.png`} breadcrumb="Careers"/>
-      <section className="section" style={{background:'#fff'}}>
-        {/* Hero copy */}
-        <div className="car-hero" style={{background:'#f0fdf4',border:'1px solid #bbf7d0',borderRadius:'var(--r-xl)',padding:'50px 46px',marginBottom:60,display:'grid',gridTemplateColumns:'1fr 1fr',gap:52,alignItems:'center'}}>
-          <div>
-            <div className="badge" style={{marginBottom:16}}><span className="dot dot-blink"/>We're Hiring</div>
-            <h2 style={{fontFamily:"'Syne',sans-serif",fontWeight:800,fontSize:'clamp(1.8rem,3vw,2.5rem)',color:'#14532d',lineHeight:1.15,marginBottom:18}}>
-              Saving the Day —<br/><span className="grad-text">Every Day</span>
-            </h2>
-            <p style={{color:'#374151',lineHeight:1.9,fontSize:15,marginBottom:14}}>Our amazing people work together to deliver the exceptional every day, united in our purpose to unleash limitless energy.</p>
-            <p style={{color:'#6b7280',lineHeight:1.9,fontSize:14,marginBottom:24}}>Each person is vital. Daily we're servicing solar panels; collaborating to build India's biggest EPC partner. Join a team that matters.</p>
-            <div style={{display:'flex',alignItems:'center',gap:16,padding:'20px 24px',background:'#fff',border:'1px solid #bbf7d0',borderRadius:'var(--r-md)',boxShadow:'var(--shadow-sm)'}}>
-              <div style={{fontFamily:"'Syne',sans-serif",fontWeight:800,color:'#16a34a',fontSize:36,lineHeight:1}}>10</div>
-              <div>
-                <div style={{fontFamily:"'Space Grotesk',sans-serif",fontWeight:600,color:'#14532d',fontSize:14}}>Positions Open</div>
-                <div style={{color:'#6b7280',fontSize:12}}>Apply now and join our team</div>
-              </div>
-            </div>
+    <>
+      <PageHero title="Careers" subtitle="Join us in powering India's clean energy revolution." img={`${IMG}site/panellift.webp`}/>
+      <section className="section">
+        <div className="split top">
+          <div className="prose-col">
+            <h2>Saving the day, every day</h2>
+            <p>Our amazing people work together to deliver the exceptional every day, united in our purpose to unleash limitless energy.</p>
+            <p>Each person is vital. Daily we're servicing solar panels; collaborating to build India's biggest EPC partner. Join a team that matters.</p>
           </div>
-          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:14}}>
-            {[[Globe2,'Impact','Work on projects powering thousands of homes'],[Rocket,'Growth','Fast-track your career in renewable energy'],[Handshake,'Culture','Collaborative, purpose-driven team'],[Lightbulb,'Innovation','Solar, storage & hydrogen technology']].map(([Ic,t,d])=>(
-              <div key={t} className="o-chip" style={{background:'#fff',border:'1px solid #e5e7eb',borderRadius:'var(--r-md)',padding:'22px 18px'}}>
-                <div style={{marginBottom:8}}><Ic size={22} strokeWidth={1.75} color="#16a34a"/></div>
-                <div style={{fontFamily:"'Space Grotesk',sans-serif",fontWeight:600,color:'#16a34a',fontSize:13,marginBottom:4}}>{t}</div>
-                <div style={{color:'#6b7280',fontSize:12,lineHeight:1.7}}>{d}</div>
-              </div>
-            ))}
-          </div>
+          <dl className="prose-col contact-list">{perks.map(([t,d])=><div key={t}><dd>{t}</dd><dt>{d}</dt></div>)}</dl>
         </div>
-
-        <div style={{textAlign:'center',marginBottom:40}}>
-          <div className="badge" style={{marginBottom:12,justifyContent:'center'}}><span className="dot"/>Open Positions</div>
-          <h2 style={{fontFamily:"'Syne',sans-serif",fontWeight:800,fontSize:'clamp(1.6rem,3vw,2.2rem)',color:'#14532d'}}>Apply For Positions</h2>
-        </div>
-
-        <div ref={ref} style={{display:'flex',flexDirection:'column',gap:13}}>
+      </section>
+      <section className="section tint">
+        <Head title="10 positions open"/>
+        <ul className="jobs">
           {JOBS.map((j,i)=>(
-            <div key={i} className="job-row" style={{background:'#fff',border:`1.5px solid ${open===i?'#16a34a':'#e5e7eb'}`,borderRadius:'var(--r-lg)',overflow:'hidden',
-              boxShadow:open===i?'var(--shadow-md)':'var(--shadow-sm)',
-              transition:'border-color .3s ease, box-shadow .3s ease, transform .3s cubic-bezier(.16,1,.3,1)',
-              opacity:vis?1:0,transform:vis?'translateY(0)':'translateY(18px)'}}>
-              <div className="job-head" onClick={()=>setOpen(open===i?null:i)} style={{padding:'24px 30px',cursor:'pointer',display:'flex',justifyContent:'space-between',alignItems:'center',gap:18}}>
-                <div className="job-lead" style={{display:'flex',alignItems:'center',gap:16,minWidth:0}}>
-                  <div className="job-icon" style={{width:50,height:50,borderRadius:14,background:'#f0fdf4',border:'1px solid #bbf7d0',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><j.icon size={22} strokeWidth={1.75} color="#16a34a"/></div>
-                  <div style={{minWidth:0}}>
-                    <h3 style={{fontFamily:"'Syne',sans-serif",fontWeight:700,fontSize:16.5,color:'#14532d',marginBottom:4}}>{j.title}</h3>
-                    <div style={{display:'flex',gap:9,flexWrap:'wrap',alignItems:'center'}}>
-                      <span style={{color:'#16a34a',fontSize:12,fontFamily:"'Space Grotesk',sans-serif",fontWeight:500}}>{j.dept}</span>
-                      <span style={{color:'#d1d5db'}}>•</span>
-                      <span style={{color:'#6b7280',fontSize:12,whiteSpace:'nowrap'}}>{j.type}</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="job-actions" style={{display:'flex',alignItems:'center',gap:11,flexShrink:0}}>
-                  <a href="https://forms.gle/XX6yqFdGb1n1CxVJA" target="_blank" rel="noopener noreferrer"
-                    onClick={e=>e.stopPropagation()}
-                    className="btn-primary" style={{padding:'8px 18px',fontSize:12,textDecoration:'none',borderRadius:8}}>
-                    Apply Now
-                  </a>
-                  <div style={{width:28,height:28,borderRadius:'50%',background:'#f3f4f6',display:'flex',alignItems:'center',justifyContent:'center',color:'#374151',fontSize:16,transition:'transform .25s',transform:open===i?'rotate(45deg)':'rotate(0)'}}>+</div>
-                </div>
+            <li key={j.title}>
+              <div className="job-head">
+                <button type="button" aria-expanded={open===i} onClick={()=>setOpen(open===i?null:i)}>
+                  <Plus size={20} aria-hidden="true"/>
+                  <span><h3>{j.title}</h3>{j.dept}, {j.type.toLowerCase()}</span>
+                </button>
+                <a href="https://forms.gle/XX6yqFdGb1n1CxVJA" target="_blank" rel="noopener noreferrer" className="btn-outline" aria-label={`Apply for ${j.title}`}>Apply now</a>
               </div>
-              {open===i&&j.resp.length>0&&(
-                <div style={{padding:'0 30px 30px',borderTop:'1px solid #f3f4f6'}}>
-                  <p style={{color:'#374151',lineHeight:1.85,fontSize:14,margin:'20px 0 24px'}}>{j.desc}</p>
-                  <div className="g2" style={{gap:28}}>
-                    <div>
-                      <h4 style={{fontFamily:"'Space Grotesk',sans-serif",fontWeight:600,color:'#16a34a',fontSize:11.5,letterSpacing:1.5,textTransform:'uppercase',marginBottom:13}}>Key Responsibilities</h4>
-                      <ul style={{listStyle:'none',display:'flex',flexDirection:'column',gap:8}}>
-                        {j.resp.map((r,ri)=>(
-                          <li key={ri} style={{display:'flex',alignItems:'flex-start',gap:9,color:'#6b7280',fontSize:13.5,lineHeight:1.75}}>
-                            <ArrowRight size={13} strokeWidth={2.25} color="#16a34a" style={{marginTop:3,flexShrink:0}}/>{r}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                    <div>
-                      <h4 style={{fontFamily:"'Space Grotesk',sans-serif",fontWeight:600,color:'#16a34a',fontSize:11.5,letterSpacing:1.5,textTransform:'uppercase',marginBottom:13}}>Requirements</h4>
-                      <ul style={{listStyle:'none',display:'flex',flexDirection:'column',gap:8}}>
-                        {j.req.map((r,ri)=>(
-                          <li key={ri} style={{display:'flex',alignItems:'flex-start',gap:9,color:'#6b7280',fontSize:13.5,lineHeight:1.75}}>
-                            <Check size={13} strokeWidth={2.5} color="#16a34a" style={{marginTop:3,flexShrink:0}}/>{r}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+              {open===i&&(
+                <div className="job-body">
+                  <p>{j.desc}</p>
+                  <div className="g2">
+                    <div><h4>Key responsibilities</h4><ul>{j.resp.map(r=><li key={r}>{r}</li>)}</ul></div>
+                    <div><h4>Requirements</h4><ul>{j.req.map(r=><li key={r}>{r}</li>)}</ul></div>
                   </div>
                 </div>
               )}
-            </div>
+            </li>
           ))}
-        </div>
-        {/* Map */}
-        <div style={{marginTop:32}}>
-          <div style={{borderRadius:'var(--r-lg)',overflow:'hidden',boxShadow:'var(--shadow-md)',border:'1px solid #e5e7eb'}}>
-            <iframe
-              title="GreenChip Office Location"
-              src="https://www.google.com/maps?q=17.4251103,78.4031862&z=17&output=embed"
-              width="100%"
-              height="360"
-              style={{border:0,display:'block'}}
-              allowFullScreen=""
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
-          </div>
-        </div>
+        </ul>
       </section>
-    </div>
+      <section className="section"><OfficeMap/></section>
+    </>
   )
 }
 
@@ -1452,7 +905,6 @@ export function   Contact({setPage}){
   const[sent,setSent]=useState(false)
   const[loading,setLoading]=useState(false)
   const[error,setError]=useState('')
-  const[ref,vis]=useReveal()
 
   const handleSubmit = async()=>{
     setError('')
@@ -1483,110 +935,41 @@ export function   Contact({setPage}){
     }
   }
 
-  return(
-    <div style={{background:'#f8fdf9'}}>
-      <PageHero title="Contact Us" subtitle="Get in touch with our solar energy experts today." img={`${IMG}contact.png`} breadcrumb="Contact"/>
-      <section className="section" style={{background:'#fff'}}>
-        {/* Info cards */}
-        <div className="g3" style={{marginBottom:60}}>
-          {[
-            {ic:MapPin,t:'Our Office',lines:['GreenChip Energy','64, Nandagiri Hills Rear Rd, HUDA Enclave, Jubilee Hills, Hyderabad, Telangana 500033'],col:'#16a34a',bg:'#f0fdf4',border:'#bbf7d0'},
-            {ic:Phone,t:'Call Us',lines:['84648 84642','9010100808'],col:'#059669',bg:'#ecfdf5',border:'#6ee7b7'},
-            {ic:Mail,t:'Email Us',lines:['info@greenchipenergy.com','Mon–Fri: 10AM – 6PM'],col:'#15803d',bg:'#dcfce7',border:'#86efac'},
-          ].map((c,i)=>(
-            <div key={i} className="o-card" style={{background:c.bg,border:`1px solid ${c.border}`,borderRadius:'var(--r-xl)',padding:'36px 28px',textAlign:'center'}}>
-              <div className="am-icon" style={{width:60,height:60,borderRadius:18,background:'#fff',border:`1px solid ${c.border}`,display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 16px',boxShadow:'var(--shadow-sm)'}}><c.ic size={24} strokeWidth={1.75} color={c.col}/></div>
-              <div style={{fontFamily:"'Syne',sans-serif",fontWeight:700,color:'#14532d',fontSize:18,marginBottom:10}}>{c.t}</div>
-              {c.lines.map((l,li)=><div key={li} style={{color:'#374151',fontSize:14,lineHeight:1.9}}>{l}</div>)}
-            </div>
-          ))}
-        </div>
+  const set=k=>e=>setForm({...form,[k]:e.target.value})
 
-        {/* Form + Info */}
-        <div ref={ref} className="g2">
-          {/* Form */}
-          <div className={`rev-l ${vis?'vis':''}`}>
-            <div className="badge" style={{marginBottom:16}}><span className="dot"/>Send a Message</div>
-            <h2 style={{fontFamily:"'Syne',sans-serif",fontWeight:800,fontSize:'clamp(1.7rem,3vw,2.3rem)',color:'#14532d',marginBottom:28}}>
-              Feel Free To <span className="grad-text">Contact Us</span>
-            </h2>
+  return(
+    <>
+      <PageHero title="Contact Us" subtitle="Get in touch with our solar energy experts today."/>
+      <section className="section">
+        <div className="split top">
+          <div className="prose-col">
             {sent?(
-              <div style={{textAlign:'center',padding:'52px 0'}}>
-                <div style={{display:'flex',justifyContent:'center',marginBottom:16}}><CheckCircle2 size={52} strokeWidth={1.75} color="#16a34a"/></div>
-                <h3 style={{fontFamily:"'Syne',sans-serif",fontWeight:700,color:'#16a34a',fontSize:22,marginBottom:10}}>Message Sent!</h3>
-                <p style={{color:'#6b7280',marginBottom:22}}>We'll get back to you within 24 hours.</p>
-                <button className="btn-outline" onClick={()=>{setSent(false);setError('')}} style={{padding:'10px 26px',fontSize:13}}>Send Another</button>
+              <div className="stack" role="status">
+                <h2>Message sent</h2>
+                <p>We'll get back to you within 24 hours.</p>
+                <button type="button" className="btn-outline" onClick={()=>{setSent(false);setError('')}}>Send another</button>
               </div>
             ):(
-              <div style={{display:'flex',flexDirection:'column',gap:13}}>
-                {error && <div style={{padding:10,background:'#fee2e2',border:'1px solid #fca5a5',borderRadius:6,color:'#7f1d1d',fontSize:13}}>{error}</div>}
-                <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:13}}>
-                  <input className="input" placeholder="Full Name" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} required/>
-                  <input className="input" placeholder="Email Address" type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} required/>
-                </div>
-                <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:13}}>
-                  <input className="input" placeholder="Phone Number" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})}/>
-                  <input className="input" placeholder="Subject" value={form.subject} onChange={e=>setForm({...form,subject:e.target.value})}/>
-                </div>
-                <textarea className="input" placeholder="Your message..." value={form.message} onChange={e=>setForm({...form,message:e.target.value})} rows={5} style={{resize:'vertical'}} required/>
-                <button className="btn-primary" onClick={handleSubmit} disabled={loading} style={{padding:'14px',borderRadius:10,fontSize:15,opacity:loading?0.7:1,cursor:loading?'not-allowed':'pointer',display:'inline-flex',alignItems:'center',justifyContent:'center',gap:9}}>
-                  {loading?<><Loader2 size={16} strokeWidth={2} className="spin"/>Sending...</>:<><Send size={15} strokeWidth={2}/>Send Message<ArrowRight size={15} strokeWidth={2.25}/></>}
-                </button>
-              </div>
+              <form className="form" onSubmit={e=>{e.preventDefault();handleSubmit()}}>
+                <label>Full name<input className="input" name="name" autoComplete="name" value={form.name} onChange={set('name')} required/></label>
+                <label>Email address<input className="input" name="email" autoComplete="email" type="email" value={form.email} onChange={set('email')} required/></label>
+                <label>Phone number<input className="input" name="phone" autoComplete="tel" type="tel" value={form.phone} onChange={set('phone')}/></label>
+                <label>Subject<input className="input" name="subject" value={form.subject} onChange={set('subject')}/></label>
+                <label className="full">Your message<textarea className="input" name="message" value={form.message} onChange={set('message')} rows={7} required/></label>
+                {error&&<p className="note-error" role="alert">{error}</p>}
+                <button type="submit" className="btn-primary full" disabled={loading}>{loading?<><Loader2 size={18} className="spin" aria-hidden="true"/>Sending…</>:'Send message'}</button>
+              </form>
             )}
           </div>
-          {/* Info */}
-          <div className={`rev-r ${vis?'vis':''}`}>
-            <div className="badge" style={{marginBottom:16}}><span className="dot"/>Get in Touch</div>
-            <h2 style={{fontFamily:"'Syne',sans-serif",fontWeight:800,fontSize:'clamp(1.7rem,3vw,2.3rem)',color:'#14532d',marginBottom:28}}>
-              We're Here To <span className="grad-text">Help You</span>
-            </h2>
-            <div style={{display:'flex',flexDirection:'column',gap:18,marginBottom:34}}>
-              {[[MapPin,'Address','64, Nandagiri Hills Rear Rd, HUDA Enclave, Jubilee Hills, Hyderabad, Telangana 500033'],[Phone,'Phone','84648 84642 / 9010100808'],[Mail,'Email','info@greenchipenergy.com'],[Clock,'Hours','Mon–Fri: 10:00 AM – 6:00 PM']].map(([Ic,label,val])=>(
-                <div key={label} style={{display:'flex',alignItems:'flex-start',gap:14}}>
-                  <div className="am-icon" style={{width:46,height:46,borderRadius:14,background:'#f0fdf4',border:'1px solid #bbf7d0',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><Ic size={18} strokeWidth={1.75} color="#16a34a"/></div>
-                  <div>
-                    <div style={{fontFamily:"'Space Grotesk',sans-serif",fontWeight:600,color:'#16a34a',fontSize:10.5,letterSpacing:2,textTransform:'uppercase',marginBottom:3}}>{label}</div>
-                    <div style={{color:'#374151',fontSize:14}}>{val}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div style={{background:'#f0fdf4',border:'1px solid #bbf7d0',borderRadius:'var(--r-lg)',padding:'26px 24px'}}>
-              <h4 style={{fontFamily:"'Syne',sans-serif",fontWeight:700,color:'#14532d',fontSize:15,marginBottom:13}}>Quick Links</h4>
-              <div style={{display:'flex',flexWrap:'wrap',gap:8}}>
-                {[
-                  ['About Us','about'],
-                  ['Solutions','solutions'],
-                  ['Services','services'],
-                  ['Calculator','calculator'],
-                  ['Careers','careers']
-                ].map(([label,key])=>{
-                  const nav = ()=>{ if(setPage){ setPage(key); window.scrollTo(0,0); try{window.dispatchEvent(new Event('nav-change'))}catch(e){} } }
-                  return (
-                    <span key={key} className="ql-chip" onClick={nav} style={{padding:'6px 14px',background:'#fff',border:'1px solid #bbf7d0',borderRadius:'var(--r-pill)',color:'#16a34a',fontSize:12,cursor:'pointer',fontFamily:"'Space Grotesk',sans-serif",fontWeight:500}}>{label}</span>
-                  )
-                })}
-              </div>
-            </div>
-          </div>
-        </div>
-        {/* Map (Contact) */}
-        <div style={{marginTop:32}}>
-          <div style={{borderRadius:'var(--r-lg)',overflow:'hidden',boxShadow:'var(--shadow-md)',border:'1px solid #e5e7eb'}}>
-            <iframe
-              title="GreenChip Office Location"
-              src="https://www.google.com/maps?q=17.4251103,78.4031862&z=17&output=embed"
-              width="100%"
-              height="360"
-              style={{border:0,display:'block'}}
-              allowFullScreen=""
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
-          </div>
+          <dl className="prose-col contact-list">
+            <div><dt>Phone</dt><dd><a href="tel:+918464884642">84648 84642</a><br/><a href="tel:+919010100808">90101 00808</a></dd></div>
+            <div><dt>Email</dt><dd><a href="mailto:info@greenchipenergy.com">info@greenchipenergy.com</a></dd></div>
+            <div><dt>Office</dt><dd>64, Nandagiri Hills Rear Rd, HUDA Enclave, Jubilee Hills, Hyderabad, Telangana 500033</dd></div>
+            <div><dt>Hours</dt><dd>Mon–Fri, 10:00 AM – 6:00 PM</dd></div>
+          </dl>
         </div>
       </section>
-    </div>
+      <section className="section flush"><OfficeMap/></section>
+    </>
   )
 }

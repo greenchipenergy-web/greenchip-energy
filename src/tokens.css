@@ -1,0 +1,27 @@
+:root {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
+  --text-display-s: clamp(1.75rem, 1.6vw + 1rem, 2.5rem); --text-display: clamp(2.25rem, 2.9vw + 1.25rem, 4rem);
+  --text-section: clamp(1.625rem, 1.5vw + 1.1rem, 2.625rem); --text-title: clamp(1.125rem, 0.35vw + 1rem, 1.3125rem); --text-lead: clamp(1.0625rem, 0.2vw + 1rem, 1.1875rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 96px; --section-gap: 128px; --section-gap-l: 160px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --color-paper: oklch(99.2% 0.003 130); --color-paper-2: oklch(95.6% 0.012 130); --color-paper-3: oklch(91.5% 0.022 132);
+  --color-ink: oklch(22% 0.025 158); --color-ink-2: oklch(38% 0.022 158); --color-muted: oklch(49% 0.02 158);
+  --color-rule: oklch(88% 0.012 152); --color-rule-strong: oklch(66% 0.02 152);
+  /* The green of the GCE logo, and the deep forest it sits on */
+  --color-accent: oklch(47% 0.125 152); --color-accent-2: oklch(40% 0.11 152); --color-accent-ink: oklch(99% 0.004 150); --color-focus: oklch(49% 0.18 152);
+  --color-field: oklch(24% 0.05 160); --color-field-2: oklch(31% 0.058 160); --color-field-rule: oklch(42% 0.045 158);
+  --color-on-field: oklch(97% 0.008 150); --color-on-field-2: oklch(83% 0.025 150);
+  --color-scrim: oklch(16% 0.035 160 / 0.82); --color-scrim-0: oklch(16% 0.03 158 / 0);
+  --color-grass: oklch(74% 0.12 138); --color-leaf: oklch(47% 0.1 150); --color-leaf-2: oklch(60% 0.13 142); --color-earth: oklch(50% 0.05 70); --color-earth-2: oklch(41% 0.045 65);
+  --color-yard: oklch(73% 0.012 220); --color-pad: oklch(83% 0.014 150); --color-wall-left: oklch(91% 0.014 200); --color-wall-right: oklch(81% 0.026 215); --color-steel-left: oklch(88% 0.012 230); --color-steel-right: oklch(74% 0.025 235);
+  --color-sky: oklch(80% 0.085 228); --color-sky-2: oklch(95% 0.03 200); --color-dusk: oklch(70% 0.11 305); --color-dusk-2: oklch(87% 0.13 62); --color-night: oklch(20% 0.05 258); --color-night-2: oklch(36% 0.07 240); --color-sheen: oklch(86% 0.08 225);
+  --color-sun: oklch(91% 0.17 98); --color-panel: oklch(38% 0.1 260);
+  --color-error-paper: oklch(96% 0.02 27); --color-lime: oklch(89% 0.2 124); --color-lime-2: oklch(94% 0.16 122); --color-whatsapp: oklch(52% 0.12 155);
+  --font-display: "Funnel Display", ui-sans-serif, system-ui, sans-serif; --font-body: "Funnel Sans", ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 24px; --radius-control: 12px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;
+  --tracking-display: -0.035em; --display-weight: 600; --nav-h: 84px;
+}

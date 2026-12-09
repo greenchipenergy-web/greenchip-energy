@@ -3,6 +3,8 @@ import'./index.css'
 import Navbar from'./components/Navbar.jsx'
 import Footer from'./components/Footer.jsx'
 import Home from'./pages/Home.jsx'
+import PageHero from'./components/PageHero.jsx'
+import{PageLink}from'./components/ui.jsx'
 import LeadForm from'./components/LeadForm.jsx'
 import{About,Values,Approach,Ethics,Team}from'./pages/About.jsx'
 import{Solutions,SolutionDetail}from'./pages/Solutions.jsx'
@@ -12,36 +14,31 @@ import AssetManagementPage from'./pages/AssetManagementPage.jsx'
 import { Initiatives, HydrogenPage, CBGPage, Projects, Calculator, Careers, Blogs, BLOG_POSTS, BlogPost, BlogFullEnergyStack, Contact } from './pages/Other.jsx'
 import{SOLUTIONS}from'./data/content.js'
 import{pathForPage,pageForPath,seoForPage,applySeo}from'./data/seo.js'
-import{Send,Sun}from'lucide-react'
 
-/* ── Floating solar button ──────────────────── */
-function FloatBtn(){
-  const[show,setShow]=useState(false)
-  const [isMobile, setIsMobile] = useState(false)
-  useEffect(()=>{const t=setTimeout(()=>setShow(true),1200);return()=>clearTimeout(t)},[])
-  useEffect(()=>{
-    const m = () => setIsMobile(window.innerWidth <= 900)
-    m()
-    window.addEventListener('resize', m)
-    return ()=>window.removeEventListener('resize', m)
-  },[])
+/* ── WhatsApp button ─────────────────────────── */
+function WhatsApp(){
   const waNumber = '918464884642' // international format: country code + number (replace if needed)
   const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent("Hello GreenChip, I have a query about your services")}`
   return (
-    <div style={{position:'fixed',bottom:isMobile?86:65,right:isMobile?14:50,zIndex:9000,opacity:show?1:0,transition:'opacity .45s',display:'flex',flexDirection:isMobile?'column':'row',alignItems:'center',gap:isMobile?8:0}}>
-      <a href={waUrl} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp"
-        className="fab-wa" style={{width:56,height:56,borderRadius:'50%',border:'none',background:'linear-gradient(135deg,#25D366,#128C7E)',color:'#fff',fontSize:26,cursor:'pointer',boxShadow:'0 10px 26px -8px rgba(18,140,126,.6)',display:'flex',alignItems:'center',justifyContent:'center',textDecoration:'none'}}>
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path d="M20.52 3.48A11.73 11.73 0 0012.04.5C6.06.5 1.17 5.4 1.17 11.38c0 2 0.53 3.92 1.54 5.63L.5 23.5l6.69-2.07a11.78 11.78 0 005.85 1.5c6 0 10.9-4.9 10.9-10.88 0-2.92-1.14-5.62-3.46-7.58z" fill="#fff" opacity="0.06"/>
-          <path d="M17.59 14.26c-.3-.15-1.77-.87-2.04-.97-.27-.1-.46-.15-.65.15-.19.3-.76.97-.93 1.17-.17.2-.34.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.8-1.49-1.79-1.66-2.09-.17-.3-.02-.46.13-.61.13-.13.3-.34.45-.51.15-.17.2-.3.3-.5.1-.2 0-.37-.02-.52-.02-.15-.64-1.54-.88-2.11-.23-.55-.47-.48-.64-.49-.17-.01-.37-.01-.57-.01s-.52.07-.8.37c-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.06 2.88 1.21 3.08.15.2 2.09 3.2 5.07 4.49 2.98 1.28 3.22 1.07 3.81 1.01.59-.06 1.92-.78 2.19-1.53.27-.75.27-1.39.19-1.53-.08-.14-.27-.2-.57-.34z" fill="#fff"/>
-        </svg>
-      </a>
-      {isMobile ? (
-        <div style={{background:'#14532d',borderRadius:999,padding:'8px 12px',color:'#fff',fontSize:13,fontFamily:"'Space Grotesk',sans-serif",letterSpacing:.6,whiteSpace:'nowrap',boxShadow:'0 4px 12px rgba(20,83,45,.3)',transform:'translateY(2px)',textAlign:'center'}}>Chat on WhatsApp</div>
-      ) : null}
-    </div>
+    <a className="wa" href={waUrl} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+    </a>
   )
 }
+
+/* Unknown address. The server sends it with a 404 status (public/.htaccess). */
+const NotFound=({setPage})=>(
+  <>
+    <PageHero title="Page not found" subtitle="This address does not exist, or the page has moved."/>
+    <section className="section">
+      <div className="actions">
+        <PageLink to="home" setPage={setPage} className="btn-primary">Go to home</PageLink>
+        <PageLink to="solutions" setPage={setPage} className="btn-outline">Solutions</PageLink>
+        <PageLink to="contact" setPage={setPage} className="btn-outline">Contact</PageLink>
+      </div>
+    </section>
+  </>
+)
 
 /* ── Page router ─────────────────────────────── */
 function PageView({page,setPage}){
@@ -52,6 +49,7 @@ function PageView({page,setPage}){
   }
 
   const map={
+    notfound:    <NotFound    setPage={setPage}/>,
     home:        <Home        setPage={setPage}/>,
     financing:   <FinancingPage setPage={setPage}/>,
     assetmanagement: <AssetManagementPage setPage={setPage} />,
@@ -78,8 +76,8 @@ function PageView({page,setPage}){
   return map[page]||<Home setPage={setPage}/>
 }
 
-export default function App(){
-  const[page,setPageState]=useState(()=>pageForPath(window.location.pathname))
+export default function App({first}){
+  const[page,setPageState]=useState(first)
   const [leadVisible,setLeadVisible] = useState(false)
 
   // Each page has its own URL (see src/data/seo.js); keep the address bar and history in sync
@@ -98,29 +96,19 @@ export default function App(){
 
   return(
     <>
-      <Navbar page={page} setPage={setPage}/>
-      <main style={{paddingTop:0}}>
+      <a className="skip" href="#main">Skip to content</a>
+      <Navbar page={page} setPage={setPage} onQuote={()=>setLeadVisible(true)}/>
+      <main id="main">
         <PageView page={page} setPage={setPage}/>
       </main>
       <Footer setPage={setPage}/>
-      <FloatBtn />
-      {/* Global Get Quote floating button (desktop) */}
-      <div className="global-quote" style={{position:'fixed',right:18,bottom:18,zIndex:1500}}>
-        <button className="fab-quote" onClick={()=>setLeadVisible(true)} style={{display:'inline-flex',alignItems:'center',gap:8,background:'linear-gradient(135deg,#16a34a,#14532d)',color:'#fff',border:'none',padding:'13px 18px',borderRadius:'var(--r-pill)',boxShadow:'0 12px 30px -10px rgba(16,56,20,.5)',cursor:'pointer',fontWeight:700}}><Send size={15} strokeWidth={2}/>Get a Quote</button>
-      </div>
-      {/* Global mobile CTA (shows on small screens) */}
-      <div className="global-mobile-cta">
-        <div style={{display:'flex',gap:12,alignItems:'center',justifyContent:'center',padding:'10px 14px',maxWidth:900,margin:'0 auto'}}>
-          <button onClick={()=>setPage('calculator')} style={{flex:1,display:'inline-flex',alignItems:'center',justifyContent:'center',gap:7,padding:12,borderRadius:10,border:'1px solid #e5e7eb',background:'#fff',fontWeight:700}}><Sun size={15} strokeWidth={2}/>Calculate</button>
-          <button onClick={()=>setLeadVisible(true)} style={{flex:1,display:'inline-flex',alignItems:'center',justifyContent:'center',gap:7,padding:12,borderRadius:10,border:'none',background:'linear-gradient(135deg,#16a34a,#14532d)',color:'#fff',fontWeight:700}}><Send size={15} strokeWidth={2}/>Get Quote</button>
-        </div>
+      <WhatsApp/>
+      {/* Phone and tablet action bar */}
+      <div className="bar">
+        <PageLink className="btn-outline" to="calculator" setPage={setPage}>Calculate</PageLink>
+        <button type="button" className="btn-primary" onClick={()=>setLeadVisible(true)}>Get a quote</button>
       </div>
       <LeadForm visible={leadVisible} setVisible={setLeadVisible} />
-      <style>{`
-        .fab-wa,.fab-quote{transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s ease}
-        .fab-wa:hover{transform:translateY(-4px) scale(1.06);box-shadow:0 16px 34px -10px rgba(18,140,126,.75)}
-        .fab-quote:hover{transform:translateY(-4px);box-shadow:0 18px 38px -12px rgba(16,56,20,.65)}
-      `}</style>
     </>
   )
 }

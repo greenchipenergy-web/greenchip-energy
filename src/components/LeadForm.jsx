@@ -1,6 +1,6 @@
-import {useState} from 'react'
-import {IMG, SOLUTIONS} from '../data/content.js'
-import {X, Check, Loader2, Send} from 'lucide-react'
+import {useState, useEffect, useRef} from 'react'
+import {SOLUTIONS} from '../data/content.js'
+import {X, Loader2} from 'lucide-react'
 
 // PHP Backend endpoint (works on Hostinger/shared hosting)
 const API_URL = '/api/send-lead.php'
@@ -18,6 +18,7 @@ export default function LeadForm({visible,setVisible}){
   const [loading,setLoading]=useState(false)
   const [sent,setSent]=useState(false)
   const [error,setError]=useState('')
+  const box=useRef(null)
 
   async function handleSubmit(e){
     e.preventDefault()
@@ -73,60 +74,62 @@ export default function LeadForm({visible,setVisible}){
     }
   }
 
+  useEffect(()=>{
+    if(!visible) return
+    const opener=document.activeElement
+    const key=e=>{
+      if(e.key==='Escape') return setVisible(false)
+      if(e.key!=='Tab'||!box.current) return
+      const f=box.current.querySelectorAll('button:not(:disabled),input,select,textarea')
+      const first=f[0],last=f[f.length-1]
+      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+    }
+    document.body.style.overflow='hidden'
+    window.addEventListener('keydown',key)
+    box.current?.querySelector('input')?.focus()
+    return()=>{document.body.style.overflow='';window.removeEventListener('keydown',key);opener?.focus?.()}
+  },[visible,setVisible])
+
   if(!visible) return null
 
   return(
-    <div className="lf-pop" style={{position:'fixed',right:18,bottom:18,zIndex:2000}}>
-      <div style={{width:520,maxWidth:'96vw',boxShadow:'0 28px 60px -18px rgba(2,6,23,.4)',borderRadius:'var(--r-xl)',overflow:'hidden',background:'#fff',border:'1px solid #e5e7eb'}}>
-        <div style={{display:'flex',alignItems:'center',gap:12,padding:'16px 18px',borderBottom:'1px solid #eef2f7',background:'linear-gradient(135deg,#f0fdf4,#fff)'}}>
-          <img src={`${IMG}GCE_Logo_page-0001.jpg`} alt="logo" style={{height:36}}/>
+    <div className="lf-back" onMouseDown={e=>{if(e.target===e.currentTarget)setVisible(false)}}>
+      <div className="lf" ref={box} role="dialog" aria-modal="true" aria-labelledby="lf-title">
+        <div className="lf-head">
           <div>
-            <div style={{fontWeight:700,color:'#14532d'}}>Request a Quote</div>
-            <div style={{fontSize:12,color:'#6b7280'}}>Leave your details — we'll reach out soon</div>
+            <h2 id="lf-title">Request a quote</h2>
+            <p>Leave your details and we'll reach out soon.</p>
           </div>
-          <button className="lf-close" onClick={()=>setVisible(false)} aria-label="Close" style={{marginLeft:'auto',background:'#fff',border:'1px solid #e5e7eb',borderRadius:'50%',width:32,height:32,cursor:'pointer',color:'#6b7280',display:'flex',alignItems:'center',justifyContent:'center'}}><X size={16} strokeWidth={2}/></button>
+          <button type="button" className="icon-btn" onClick={()=>setVisible(false)} aria-label="Close"><X size={20} aria-hidden="true"/></button>
         </div>
-        <form onSubmit={handleSubmit} style={{padding:16,display:'grid',gap:10}}>
-          {error && <div style={{padding:10,background:'#fee2e2',border:'1px solid #fca5a5',borderRadius:6,color:'#7f1d1d',fontSize:13}}>{error}</div>}
-          {sent && <div style={{padding:10,background:'#dcfce7',border:'1px solid #86efac',borderRadius:6,color:'#166534',fontSize:13,display:'flex',alignItems:'center',gap:7}}><Check size={15} strokeWidth={2.5}/>Sent successfully! We'll contact you soon.</div>}
-          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10}}>
-            <input value={name} onChange={e=>setName(e.target.value)} placeholder="Full name" className="input" style={{padding:12}} required/>
-            <input value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email" type="email" className="input" style={{padding:12}} required/>
-          </div>
-          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10}}>
-            <input value={phone} onChange={e=>setPhone(e.target.value)} placeholder="Phone (optional)" className="input" style={{padding:12}}/>
-            <input value={location} onChange={e=>setLocation(e.target.value)} placeholder="Location (city, state)" className="input" style={{padding:12}}/>
-          </div>
-          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10}}>
-            <input value={ebBill} onChange={e=>setEbBill(e.target.value)} placeholder="Monthly EB Bill (₹)" className="input" style={{padding:12}}/>
-            <select value={customerType} onChange={e=>setCustomerType(e.target.value)} className="input" style={{padding:12}}>
-              <option>Residential</option>
-              <option>Commercial</option>
-              <option>Industrial</option>
-            </select>
-          </div>
-          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10}}>
-            <select value={installationType} onChange={e=>setInstallationType(e.target.value)} className="input" style={{padding:12}}>
-              <option>New Installation</option>
-              <option>Existing Solar</option>
-            </select>
-            <select value={solution} onChange={e=>setSolution(e.target.value)} className="input" style={{padding:12}} required>
-              <option value="">Select a solution</option>
-              {SOLUTIONS.map(s=> <option key={s.id} value={s.id}>{s.title}</option>)}
-            </select>
-          </div>
-          <textarea value={message} onChange={e=>setMessage(e.target.value)} placeholder="Message / project details" rows={3} className="input" style={{padding:12,fontFamily:'inherit',resize:'vertical'}}/>
-          <button type="submit" disabled={loading||sent} className="btn-primary" style={{padding:'12px 16px',borderRadius:8,background:sent?'#16a34a':undefined,opacity:loading||sent?0.7:1,cursor:loading||sent?'not-allowed':'pointer',display:'inline-flex',alignItems:'center',justifyContent:'center',gap:8}}>
-            {loading? <><Loader2 size={16} strokeWidth={2} className="spin"/>Sending...</> : (sent? <><Check size={16} strokeWidth={2.5}/>Sent</> : <><Send size={15} strokeWidth={2}/>Send Request</>)}
+        <form onSubmit={handleSubmit} className="form">
+          <label>Full name<input name="name" autoComplete="name" value={name} onChange={e=>setName(e.target.value)} className="input" required/></label>
+          <label>Email<input name="email" autoComplete="email" type="email" value={email} onChange={e=>setEmail(e.target.value)} className="input" required/></label>
+          <label>Phone (optional)<input name="phone" autoComplete="tel" type="tel" value={phone} onChange={e=>setPhone(e.target.value)} className="input"/></label>
+          <label>Location (city, state)<input name="location" value={location} onChange={e=>setLocation(e.target.value)} className="input"/></label>
+          <label>Monthly EB bill (₹)<input name="eb_bill" inputMode="numeric" value={ebBill} onChange={e=>setEbBill(e.target.value)} className="input"/></label>
+          <label>Customer type<select name="customer_type" value={customerType} onChange={e=>setCustomerType(e.target.value)} className="input">
+            <option>Residential</option>
+            <option>Commercial</option>
+            <option>Industrial</option>
+          </select></label>
+          <label>Installation<select name="installation_type" value={installationType} onChange={e=>setInstallationType(e.target.value)} className="input">
+            <option>New Installation</option>
+            <option>Existing Solar</option>
+          </select></label>
+          <label>Solution<select name="solution" value={solution} onChange={e=>setSolution(e.target.value)} className="input" required>
+            <option value="">Select a solution</option>
+            {SOLUTIONS.map(s=> <option key={s.id} value={s.id}>{s.title}</option>)}
+          </select></label>
+          <label className="full">Message / project details<textarea name="message" value={message} onChange={e=>setMessage(e.target.value)} rows={4} className="input"/></label>
+          {error && <p className="note-error" role="alert">{error}</p>}
+          {sent && <p className="note-ok" role="status">Sent successfully! We'll contact you soon.</p>}
+          <button type="submit" disabled={loading||sent} className="btn-primary full">
+            {loading? <><Loader2 size={18} className="spin" aria-hidden="true"/>Sending…</> : sent? 'Sent' : 'Send request'}
           </button>
         </form>
       </div>
-      <style>{`
-        @keyframes lfIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
-        .lf-pop{animation:lfIn .35s cubic-bezier(.16,1,.3,1) both}
-        .lf-close{transition:background .25s ease,color .25s ease,transform .25s cubic-bezier(.16,1,.3,1)}
-        .lf-close:hover{background:#f0fdf4;color:#16a34a;transform:rotate(90deg)}
-      `}</style>
     </div>
   )
 }

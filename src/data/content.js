@@ -5,6 +5,7 @@ export const IMG = '/images/'
 export const SOLUTIONS = [
   {
     id:'rooftop',
+    photo:'site/roofrows.webp',
     img:'Commerial rooftop.jpg',
     title:'Rooftop Solar',
     sub:'Commercial & Industrial',
@@ -18,6 +19,7 @@ export const SOLUTIONS = [
   },  
   {
     id:'ground',
+    photo:'site/ground.webp',
     img:'groundmount.jpg',
     title:'Ground Mounted Solar',
     sub:'Large Scale Arrays',
@@ -31,6 +33,7 @@ export const SOLUTIONS = [
   },
   {
     id:'solarpark',
+    photo:'site/solarpark.webp',
     img:'solarpark.jpg',
     title:'Solar Park',
     sub:'Utility Scale Power',
@@ -44,6 +47,7 @@ export const SOLUTIONS = [
   },
   {
     id:'bess',
+    photo:'site/bess.webp',
     img:'solar-battery.jpg',
     title:'Battery Energy Storage',
     sub:'Solar + Storage (BESS)',
@@ -57,11 +61,12 @@ export const SOLUTIONS = [
   },
   {
     id:'floating',
+    photo:'site/floating.webp',
     img:'floating solar.jpg',
     title:'Floating Solar Panels',
     sub:'Innovative Technology',
     icon:Droplet,
-    tagline:'Solar on water — innovative & efficient',
+    tagline:'Solar on water, innovative & efficient',
     intro:'GreenChip is a solar energy solution company that develops innovative and smart floating solar technologies for water bodies, reservoirs, irrigation tanks, and industrial ponds.',
     body:'Floating photovoltaic (FPV) systems offer a dual benefit — generating clean energy while reducing water evaporation from reservoirs by up to 70%. This makes FPV ideal for water-stressed regions of India. The cooling effect of water also improves panel efficiency by 5–10% compared to rooftop installations.',
     body2:'We are amongst the top service providers of floating solar panels in India. Our FPV systems use high-quality HDPE floats, corrosion-resistant mounting systems, and waterproof cable management. We handle all aspects from bathymetric surveys to commissioning and O&M.',
@@ -70,6 +75,7 @@ export const SOLUTIONS = [
   },
   {
     id:'carport',
+    photo:'site/carport.webp',
     img:'carport1solar.jpg',
     title:'Solar Carport',
     sub:'Dual Use Infrastructure',
@@ -83,6 +89,7 @@ export const SOLUTIONS = [
   },
   {
     id:'hybrid',
+    photo:'site/hybrid.webp',
     img:'Hybrid-solar- wind.jpg',
     title:'Hybrid Solar & Wind',
     sub:'Combined Renewable Systems',
@@ -105,6 +112,7 @@ export const SOLUTIONS = [
   },
   {
     id:'substation',
+    photo:'site/substation.webp',
     img:'transformer.jpg',
     title:'Sub-Stations',
     sub:'Grid Infrastructure',
@@ -137,9 +145,9 @@ export const SOLUTIONS = [
   },
   {
     id:'wind',
+    photo:'site/wind.webp',
     img:'wind1.png',
     title:'Wind Turbine',
-    sub:'Wind Energy',
     icon:Wind,
     tagline:'Harnessing India\'s wind potential',
     sub:'Wind Farm Project Development',
@@ -179,9 +187,9 @@ export const SOLUTIONS = [
 ]
 
 export const PARTNERS = [
-  '1.png','2.jpg','3.png','4.jpg','5.jpg','6.png','Am-Plus.png','enrich.jpg','gprec.png',
+  '2.jpg','3.png','4.jpg','5.jpg','6.png','Am-Plus.png','enrich.jpg','gprec.png',
   'greenko.jpg','grip.png','jntuhyd.jpeg','kits.jpg','MVDM_logo.jpg','ncc.gif','New-Project-1.png',
-  'part1.png','part10.png','part11.jpeg','part2.png','part3.png','part4.png','part5.png','part6.png','part7.png','part8.png','part9.png',
+  'fixed/part1.png','fixed/part10.png','fixed/part11.png','fixed/part2.png','fixed/part3.png','fixed/part4.png','fixed/part5.png','fixed/part6.png','fixed/part7.png','fixed/part8.png','fixed/part9.png',
   'radisson.png','rewatt.png','Snowman_Logo_ratina.png','synergy.png'
 ]
 
@@ -230,7 +238,7 @@ export const LATEST_GALLERY = {
     'ground.jpeg','ground1.jpeg','ground10.jpeg','ground11.jpeg','ground12.jpeg','ground13.jpeg','ground14.jpeg','ground15.jpeg','ground16.jpeg','ground17.jpeg','ground18.jpeg','ground19.jpeg','ground2.jpeg','ground20.jpeg','ground21.jpeg','ground22.jpeg','ground23 (2).jpeg','ground23.jpeg','ground24.jpeg','ground25.jpeg','ground3.jpeg','ground4.jpeg','ground5.jpeg','ground6.jpeg','ground7.jpeg','ground8.jpeg','ground9.jpeg','ground26.jpeg','ground27.jpeg','ground28.jpeg','ground29.jpeg','ground30.jpeg','ground31.jpeg','ground32.jpeg','ground33.jpeg','ground34.jpeg','ground.mp4'
   ],
   rooftop: [
-    'roof.mp4','roof1.jpeg','roof10.jpeg','roof12.jpeg','roof13.jpeg','roof14.jpeg','roof15.jpeg','roof16.jpeg','roof17.jpeg','roof18.jpeg','roof2.jpeg','roof20.jpeg','roof21.jpeg','roof22.jpeg','roof23.jpeg','roof24.jpeg','roof25.jpeg','roof26.jpeg','roof27.jpeg','roof3.jpeg','roof6.jpeg','roof7.jpeg','roof8.jpeg','roof28.jpeg','roof29.jpeg','roof30.jpeg','roof31.jpeg','roof32.jpeg','roof33.jpeg','roof34.jpeg','roof35.jpeg','roof36.jpeg','roof37.jpeg','roof38.jpeg','roof39.jpeg','roof40.jpeg','roof41.jpeg','roof42.jpeg','roof43.jpeg','roof44.jpeg','roof45.jpeg','roof46.jpeg','roof47.jpeg','roof48.jpeg','roof49.jpeg','roof50.jpeg','roof51.jpeg','roof52.jpeg','roof53.jpeg','roof54.jpeg','roof55.jpeg','roof56.jpeg','roof57.jpeg','roof58.jpeg','roof59.jpeg','roof60.jpeg','roof61.jpeg','roof62.jpeg'
+    'roof63.jpeg','roof64.jpeg','roof65.jpeg','roof66.jpeg','roof.mp4','roof1.jpeg','roof10.jpeg','roof12.jpeg','roof13.jpeg','roof14.jpeg','roof15.jpeg','roof16.jpeg','roof17.jpeg','roof18.jpeg','roof2.jpeg','roof20.jpeg','roof21.jpeg','roof22.jpeg','roof23.jpeg','roof24.jpeg','roof25.jpeg','roof26.jpeg','roof27.jpeg','roof3.jpeg','roof6.jpeg','roof7.jpeg','roof8.jpeg','roof28.jpeg','roof29.jpeg','roof30.jpeg','roof31.jpeg','roof32.jpeg','roof33.jpeg','roof34.jpeg','roof35.jpeg','roof36.jpeg','roof37.jpeg','roof38.jpeg','roof39.jpeg','roof40.jpeg','roof41.jpeg','roof42.jpeg','roof43.jpeg','roof44.jpeg','roof45.jpeg','roof46.jpeg','roof47.jpeg','roof48.jpeg','roof49.jpeg','roof50.jpeg','roof51.jpeg','roof52.jpeg','roof53.jpeg','roof54.jpeg','roof55.jpeg','roof56.jpeg','roof57.jpeg','roof58.jpeg','roof59.jpeg','roof60.jpeg','roof61.jpeg','roof62.jpeg'
   ],
   transformer: [
     'transformer1.jpg','transformer1.png','transformer2.jpg','transformer3.jpg','transformer4.jpg','transformer5.jpg','transformer6.jpg','transformer7.png','transformer8.jpg','transformer9.jpg','transformer10.jpg'

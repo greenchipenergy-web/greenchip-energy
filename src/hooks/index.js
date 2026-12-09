@@ -1,27 +1,27 @@
-import{useState,useEffect,useRef}from'react'
-export function useReveal(t=.12){
-  const ref=useRef(null);const[vis,set]=useState(false)
-  useEffect(()=>{
-    const el=ref.current;if(!el)return
-    const o=new IntersectionObserver(([e])=>{if(e.isIntersecting){set(true);o.disconnect()}},{threshold:t})
-    o.observe(el);return()=>o.disconnect()
-  },[t])
-  return[ref,vis]
+import{useRef,useState,useEffect}from'react'
+/* Content is visible from the start; kept so the longer pages' markup still works. */
+export function useReveal(){
+  return[useRef(null),true]
 }
-export function useCounter(target,dur=1800,active=false){
-  const[n,set]=useState(0)
+
+/* Follows a number: whenever it changes, the returned value runs to it and settles. */
+export function useGlide(target,ms=650){
+  const[shown,setShown]=useState(target)
+  const now=useRef(target)
   useEffect(()=>{
-    if(!active)return;let c=0;const s=target/(dur/16)
-    const i=setInterval(()=>{c+=s;if(c>=target){set(target);clearInterval(i)}else set(Math.floor(c))},16)
-    return()=>clearInterval(i)
-  },[active,target,dur])
-  return n
-}
-export function useScrolled(offset=60){
-  const[s,set]=useState(false)
-  useEffect(()=>{
-    const fn=()=>set(window.scrollY>offset)
-    window.addEventListener('scroll',fn);return()=>window.removeEventListener('scroll',fn)
-  },[offset])
-  return s
+    const from=now.current
+    if(from===target) return
+    const put=v=>{now.current=v;setShown(v)}
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return put(target)
+    let frame,start
+    const step=t=>{
+      start??=t
+      const k=Math.min(1,(t-start)/ms)
+      put(k===1?target:from+(target-from)*(1-(1-k)**4))
+      if(k<1) frame=requestAnimationFrame(step)
+    }
+    frame=requestAnimationFrame(step)
+    return()=>cancelAnimationFrame(frame)
+  },[target,ms])
+  return shown
 }

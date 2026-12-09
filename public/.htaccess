@@ -1,8 +1,13 @@
-# Each page is pre-built as <path>/index.html; send any other unknown URL to the app.
+# Each page is pre-built as <path>/index.html. Any other address gets the 404 page.
 Options -MultiViews
 DirectoryIndex index.html
+ErrorDocument 404 /404.html
+AddDefaultCharset utf-8
+AddCharset utf-8 .txt .xml .webmanifest
+AddType application/manifest+json .webmanifest
 RewriteEngine On
 RewriteBase /
+# Old addresses such as /contact.html go to /contact/
 RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^ index.html [L]
+RewriteCond %{DOCUMENT_ROOT}/$1/index.html -f
+RewriteRule ^([\w-]+)\.html$ /$1/ [R=301,L]
