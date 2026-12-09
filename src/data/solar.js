@@ -2,7 +2,9 @@
 export function estimate(bill,type){
   const rpu=type==='home'?6.5:8.5
   const units=bill/rpu
-  const kwp=type==='home'?Math.max(1,parseFloat((units/130).toFixed(1))):Math.max(3,parseFloat((units/100).toFixed(1)))
+  // ~1420 kWh per kW a year, so units/130 covers about 91% of what the site uses:
+  // the bill drops sharply but never below the fixed charges
+  const kwp=Math.max(type==='home'?1:3,parseFloat((units/130).toFixed(1)))
   const annUnits=Math.round(kwp*1420)
   const annSav=Math.round(annUnits*rpu)
   const area=Math.round(kwp*80)
