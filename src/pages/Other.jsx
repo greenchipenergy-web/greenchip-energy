@@ -964,7 +964,7 @@ export function   Contact({setPage}){
           <dl className="prose-col contact-list">
             <div><dt>Phone</dt><dd><a href="tel:+918464884642">84648 84642</a><br/><a href="tel:+919010100808">90101 00808</a></dd></div>
             <div><dt>Email</dt><dd><a href="mailto:info@greenchipenergy.com">info@greenchipenergy.com</a></dd></div>
-            <div><dt>Office</dt><dd>64, Nandagiri Hills Rear Rd, HUDA Enclave, Jubilee Hills, Hyderabad, Telangana 500033</dd></div>
+            <div><dt>Office</dt><dd>G2, Pavani Homes, Plot 64, Road No. 70, Journalist Colony, Jubilee Hills, Hyderabad, Telangana 500033</dd></div>
             <div><dt>Hours</dt><dd>Mon–Fri, 10:00 AM – 6:00 PM</dd></div>
           </dl>
         </div>

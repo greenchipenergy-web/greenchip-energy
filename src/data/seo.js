@@ -92,7 +92,7 @@ const ORG_ID = `${SITE_URL}/#organization`
 const WEBSITE_ID = `${SITE_URL}/#website`
 const PHONES = ['+91 84648 84642', '+91 90101 00808']
 const EMAIL = 'info@greenchipenergy.com'
-const ADDRESS = '64, Nandagiri Hills Rear Rd, HUDA Enclave, Jubilee Hills'
+const ADDRESS = 'G2, Pavani Homes, Plot 64, Road No. 70, Journalist Colony, Jubilee Hills'
 
 const ORGANIZATION = {
   '@type': ['Organization', 'LocalBusiness'],

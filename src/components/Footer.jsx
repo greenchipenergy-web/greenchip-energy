@@ -29,7 +29,7 @@ export default function Footer({setPage}){
         ))}
       </div>
       <div className="foot-contact">
-        <address>64, Nandagiri Hills Rear Rd, HUDA Enclave, Jubilee Hills, Hyderabad, Telangana 500033</address>
+        <address>G2, Pavani Homes, Plot 64, Road No. 70, Journalist Colony, Jubilee Hills, Hyderabad, Telangana 500033</address>
         <div><a href="tel:+918464884642">84648 84642</a><a href="tel:+919010100808">90101 00808</a></div>
         <div><a href="mailto:info@greenchipenergy.com">info@greenchipenergy.com</a>Mon–Fri, 10:00 AM – 6:00 PM</div>
       </div>

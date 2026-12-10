@@ -143,7 +143,7 @@ We encourage you to review this Policy periodically to remain informed of how we
     content: `If you have any questions, concerns, complaints, or requests relating to your Personal Data, you may contact our Grievance Officer. We will acknowledge your grievance and endeavour to resolve it within a reasonable period in accordance with applicable law.
 
 Grievance Officer: GreenChip Energy
-Address: #103, Plot No. 64, Pavani Suits, Nandagiri Hills Rear Rd, HUDA Enclave, Journalist Colony, Road No. 70, Jubilee Hills, Hyderabad, Telangana 500033
+Address: G2, Pavani Homes, Plot 64, Road No. 70, Journalist Colony, Jubilee Hills, Hyderabad, Telangana 500033
 Tel: +91-8464884642 / +91-9010100808
 Email: info@greenchipenergy.com
 
