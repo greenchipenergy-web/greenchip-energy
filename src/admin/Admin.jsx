@@ -49,14 +49,33 @@ export default function Admin() {
   return <Dashboard email={session.user.email}/>
 }
 
-// Centered card on the brand's forest background: sign-in, loading and access screens
+// Split screen: a photo panel in the brand's forest green, and the sign-in, loading or access card
 function Gate({ children }) {
   return (
     <div className="gate">
-      <div className="gate-card">
-        <div className="gate-brand"><img src="/images/logo1.png" alt="GreenChip Energy" width="593" height="421"/><span>Blog studio</span></div>
-        {children}
-      </div>
+      <aside className="gate-art" aria-hidden="true">
+        <img className="gate-photo" src="/images/site/roofrows.webp" alt="" width="990" height="555"/>
+        <div className="gate-art-in">
+          <img className="gate-logo" src="/images/GCE___8_-removebg-preview.png" alt="" width="577" height="433"/>
+          <div className="gate-pitch">
+            <span className="gate-kicker">Blog studio</span>
+            <p className="gate-headline">From one topic to a published guide.</p>
+            <ol className="gate-steps">
+              <li><b>01</b>Name a topic</li>
+              <li><b>02</b>AI writes the article, SEO and cover</li>
+              <li><b>03</b>Review and publish to the site</li>
+            </ol>
+          </div>
+          <span className="gate-foot">{SITE}</span>
+        </div>
+      </aside>
+      <main className="gate-main">
+        <div className="gate-card">
+          <div className="gate-brand"><img src="/images/logo1.png" alt="GreenChip Energy" width="593" height="421"/><span>Blog studio</span></div>
+          {children}
+        </div>
+        <p className="gate-legal">Admins only · Protected by Supabase sign-in</p>
+      </main>
     </div>
   )
 }
@@ -64,25 +83,31 @@ function Gate({ children }) {
 function SignIn() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [show, setShow] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const submit = async e => {
     e.preventDefault()
     setBusy(true); setError('')
     const { error } = await supabase.auth.signInWithPassword({ email, password })
-    if (error) setError(error.message)
+    if (error) setError(error.message === 'Invalid login credentials' ? 'That email and password do not match. Try again.' : error.message)
     setBusy(false)
   }
   return (
-    <form className="stack" onSubmit={submit}>
+    <form className="stack gate-form" onSubmit={submit}>
       <div>
-        <h1 className="gate-title">Sign in</h1>
-        <p className="gate-sub">Write, review and publish blogs for greenchipenergy.com.</p>
+        <h1 className="gate-title">Welcome back</h1>
+        <p className="gate-sub">Sign in to write, review and publish blogs for {SITE}.</p>
       </div>
-      <Field label="Email"><input type="email" value={email} onChange={e => setEmail(e.target.value)} required autoComplete="username"/></Field>
-      <Field label="Password"><input type="password" value={password} onChange={e => setPassword(e.target.value)} required autoComplete="current-password"/></Field>
+      <Field label="Email"><input type="email" value={email} onChange={e => setEmail(e.target.value)} required autoComplete="username" placeholder="you@greenchipenergy.com" autoFocus/></Field>
+      <Field label="Password">
+        <span className="pw">
+          <input type={show ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} required autoComplete="current-password"/>
+          <button type="button" className="pw-toggle" onClick={() => setShow(v => !v)} aria-label={show ? 'Hide password' : 'Show password'} aria-pressed={show}><Icon name={show ? 'eyeOff' : 'eye'}/></button>
+        </span>
+      </Field>
       {error && <Alert kind="error">{error}</Alert>}
-      <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+      <button className="btn btn-primary btn-block btn-lg" disabled={busy}>{busy ? <><span className="spin"/>Signing in…</> : <>Sign in<Icon name="arrow"/></>}</button>
     </form>
   )
 }
@@ -333,7 +358,7 @@ function Editor({ blog, blogs, onSaved, onDeleted }) {
               <button className="btn btn-primary" onClick={generate} disabled={locked}>
                 {busy === 'generate' ? <><span className="spin"/>{phase === 'Creating the cover image' ? 'Making image…' : 'Writing…'} {elapsed}s</> : <><Icon name="spark"/>{hasDraft ? 'Write a new draft' : 'Generate blog'}</>}
               </button>
-              <span className="muted">{busy === 'generate' ? 'Usually 2–4 minutes. Keep this tab open.' : 'Article and image in 2–4 minutes · about ₹7–9 a blog'}</span>
+              {busy === 'generate' && <span className="muted">Usually 2–4 minutes. Keep this tab open.</span>}
             </div>
           </fieldset>}
 
@@ -504,6 +529,9 @@ const ICONS = {
   image: 'M4 5h16v14H4zM4 15l4-4 5 5M13 13l2-2 5 5M15 9.5a1.5 1.5 0 1 0 0-.01',
   upload: 'M12 16V4M7 9l5-5 5 5M5 20h14',
   external: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
+  arrow: 'M5 12h14M13 6l6 6-6 6',
+  eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  eyeOff: 'M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a10 10 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2',
 }
 function Icon({ name }) {
   return <svg className="icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[name]}/></svg>
