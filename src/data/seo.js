@@ -29,6 +29,9 @@ const PAGES = {
   contact: { path: '/contact/', title: 'Contact Us for a Solar Quote', description: 'Get in touch with GreenChip Energy’s solar experts in Hyderabad for a quote or consultation on your solar or energy infrastructure project.' },
   initiatives: { path: '/initiatives/', title: 'New Initiatives', description: 'GreenChip Energy’s new initiatives beyond solar, including green hydrogen and compressed biogas (Bio-CNG) production.' },
   ni_hydrogen: { path: '/initiatives/green-hydrogen/', title: 'Green Hydrogen Solutions', description: 'Green hydrogen solutions from GreenChip Energy, part of our core focus alongside solar and battery energy storage.' },
+  terms: { path: '/terms/', title: 'Terms & Conditions', description: 'Terms and conditions for using the GreenChip Energy website and services, operated by GreenChip Emerging Projects Private Limited, Hyderabad.' },
+  privacy: { path: '/privacy/', title: 'Privacy Policy', description: 'How GreenChip Energy collects, uses and protects personal data under India’s Digital Personal Data Protection Act, 2023.' },
+  warranty: { path: '/warranty/', title: 'Warranty Policy', description: 'Warranty terms for solar modules, inverters, structures and workmanship on projects installed by GreenChip Energy.' },
   ni_cbg: { path: '/initiatives/bio-cng/', title: 'CBG (Bio-CNG) Production Plants', description: 'Customised CBG (Bio-CNG) production plant solutions from GreenChip Energy, with product guarantee, after-sales service and subsidy and loan support.' },
 }
 
@@ -64,6 +67,9 @@ const KEYWORDS = {
   initiatives: 'green hydrogen, Bio-CNG, GreenChip Energy initiatives',
   ni_hydrogen: 'green hydrogen India, green hydrogen solutions, electrolyser',
   ni_cbg: 'CBG plant, Bio-CNG plant India, compressed biogas production',
+  terms: 'GreenChip Energy terms and conditions',
+  privacy: 'GreenChip Energy privacy policy, DPDP Act',
+  warranty: 'GreenChip Energy warranty, solar panel warranty, solar workmanship warranty',
 }
 for (const [page, keywords] of Object.entries(KEYWORDS)) PAGES[page].keywords = keywords
 
@@ -115,6 +121,18 @@ const ORGANIZATION = {
   sameAs: ['https://www.instagram.com/greenchipenergy', 'https://www.facebook.com/share/18fBecZWgx/'],
   knowsAbout: ['Solar EPC', ...SOLUTIONS.map(s => s.title), 'Solar financing', 'Solar asset management', 'Green hydrogen', 'Bio-CNG'],
 }
+
+/** Public facts and page list, for the agent tools (src/data/agentTools.js). */
+export const COMPANY = {
+  name: SITE_NAME, legalName: ORGANIZATION.legalName, founded: '2017', website: `${SITE_URL}/`,
+  phones: PHONES, email: EMAIL, whatsapp: '+91 84648 84642',
+  address: `${ADDRESS}, Hyderabad, Telangana 500033, India`,
+  hours: 'Monday to Friday, 10:00 to 18:00 IST', serviceArea: 'All of India',
+  clients: 'Commercial, industrial, public sector and residential',
+  description: PAGES.home.description, social: ORGANIZATION.sameAs,
+}
+export const pageInfo = page => ({ title: PAGES[page].blog?.title ?? PAGES[page].title, url: abs(PAGES[page].path), description: PAGES[page].description })
+export const BLOG_PAGES = () => ROUTES.filter(r => PAGES[r].blog)
 
 export const faqSchema = (items, url) => ({
   '@type': 'FAQPage',
@@ -258,6 +276,15 @@ ${FAQ.map(([q, a]) => `### ${q}\n\n${a}`).join('\n\n')}
 ## Guides
 
 ${list(ROUTES.filter(r => PAGES[r].blog))}
+
+## Legal
+
+${list(['terms', 'privacy', 'warranty'])}
+
+## For AI agents
+
+- [MCP server](${SITE_URL}/mcp): read-only tools for company details, solutions, guides and solar estimates (Streamable HTTP; card at ${SITE_URL}/.well-known/mcp/server-card.json)
+- Every page is also available as Markdown: send \`Accept: text/markdown\` or add \`index.md\` to a page URL, for example ${SITE_URL}/about/index.md
 
 ## Optional
 

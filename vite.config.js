@@ -57,7 +57,9 @@ function seoPages() {
         const dir = join(outDir, pathForPage(page))
         mkdirSync(dir, { recursive: true })
         writeFileSync(join(dir, 'index.html'), withSeo(template, seo).replace('<div id="root"></div>', () => `<div id="root">${body}</div>`))
-        full.push(`# ${seo.title}\n\nURL: ${seo.url}\n\n${toMarkdown(main)}`)
+        const md = `# ${seo.title}\n\nURL: ${seo.url}\n\n${toMarkdown(main)}`
+        writeFileSync(join(dir, 'index.md'), md + '\n')   // served for Accept: text/markdown (server.js)
+        full.push(md)
       }
       writeFileSync(join(outDir, '404.html'), withSeo(template, seoForPage('notfound')).replace('<div id="root"></div>', () => `<div id="root">${renderPage('notfound')}</div>`))
       writeFileSync(join(outDir, 'sitemap.xml'), renderSitemap())

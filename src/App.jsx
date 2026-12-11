@@ -12,6 +12,9 @@ import{Services,EPC}from'./pages/Services.jsx'
 import FinancingPage from'./pages/FinancingPage.jsx'
 import AssetManagementPage from'./pages/AssetManagementPage.jsx'
 import { Initiatives, HydrogenPage, CBGPage, Projects, Calculator, Careers, Blogs, BLOG_POSTS, BlogPost, BlogFullEnergyStack, Contact } from './pages/Other.jsx'
+import TermsAndConditions from'./pages/TermsAndConditions.jsx'
+import PrivacyPolicy from'./pages/PrivacyPolicy.jsx'
+import WarrantyPolicy from'./pages/WarrantyPolicy.jsx'
 import{SOLUTIONS}from'./data/content.js'
 import{pathForPage,pageForPath,seoForPage,applySeo}from'./data/seo.js'
 
@@ -69,6 +72,9 @@ function PageView({page,setPage}){
     blog_full_energy_stack: <BlogFullEnergyStack setPage={setPage}/>,
     ...Object.fromEntries(BLOG_POSTS.filter(p=>p.html).map(p=>[p.page,<BlogPost post={p} setPage={setPage}/>])),
     contact:     <Contact setPage={setPage}/>,
+    terms:       <TermsAndConditions/>,
+    privacy:     <PrivacyPolicy/>,
+    warranty:    <WarrantyPolicy/>,
     initiatives:  <Initiatives    setPage={setPage} />,
     ni_hydrogen:  <HydrogenPage  setPage={setPage} />,   
     ni_cbg:       <CBGPage       setPage={setPage} />,   

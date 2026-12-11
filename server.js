@@ -4,6 +4,8 @@ import cors from 'cors'
 import dotenv from 'dotenv'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import { existsSync } from 'fs'
+import { AGENT_TOOLS, toolResult } from './src/data/agentTools.js'
 
 dotenv.config()
 
@@ -142,11 +144,84 @@ app.get('/api/health', (req, res) => {
 app.use('/images', express.static(path.join(__dirname, 'public', 'images')))
 app.use('/videos', express.static(path.join(__dirname, 'public', 'videos')))
 
-// Serve the built frontend (npm run build output)
+// ─── For AI agents ──────────────────────────────────────────────
+// MCP server (Streamable HTTP, stateless, JSON responses) with the same read-only tools
+// the site offers in the browser through WebMCP (src/data/agentTools.js).
+const SITE = 'https://www.greenchipenergy.com'
+const MCP_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26']
+const SERVER_INFO = { name: 'greenchipenergy', title: 'GreenChip Energy', version: '1.0.0' }
+const SERVER_CARD = {
+  name: 'com.greenchipenergy/site',
+  title: 'GreenChip Energy',
+  version: SERVER_INFO.version,
+  description: 'Read-only tools for GreenChip Energy, a solar EPC company in Hyderabad, India: contact details, solutions and services, solar guides, and solar size/cost/savings estimates.',
+  websiteUrl: SITE,
+  remotes: [{ type: 'streamable-http', url: `${SITE}/mcp`, supportedProtocolVersions: MCP_VERSIONS }],
+  capabilities: { tools: { listChanged: false } },
+  tools: AGENT_TOOLS.map(({ name, title, description }) => ({ name, title, description })),
+}
+const sendCard = (req, res) => res.set('Access-Control-Allow-Origin', '*').json(SERVER_CARD)
+app.get('/.well-known/mcp/server-card.json', sendCard)
+app.get('/mcp/server-card', sendCard)
+
+function mcpCall({ id, method, params = {} }) {
+  const ok = result => ({ jsonrpc: '2.0', id, result })
+  const fail = (code, message) => ({ jsonrpc: '2.0', id: id ?? null, error: { code, message } })
+  switch (method) {
+    case 'initialize':
+      return ok({
+        protocolVersion: MCP_VERSIONS.includes(params.protocolVersion) ? params.protocolVersion : MCP_VERSIONS[0],
+        capabilities: { tools: { listChanged: false } },
+        serverInfo: SERVER_INFO,
+        instructions: 'Public information about GreenChip Energy (solar EPC, Hyderabad, India). All tools are read-only. For a quote, send people to https://www.greenchipenergy.com/contact/.',
+      })
+    case 'ping': return ok({})
+    case 'tools/list': return ok({ tools: AGENT_TOOLS.map(({ run, ...tool }) => tool) })
+    case 'tools/call': {
+      const tool = AGENT_TOOLS.find(t => t.name === params.name)
+      if (!tool) return fail(-32602, `Unknown tool: ${params.name}`)
+      try { return ok(toolResult(tool.run(params.arguments ?? {}))) }
+      catch (e) { return ok({ content: [{ type: 'text', text: e.message }], isError: true }) }
+    }
+    default: return fail(-32601, `Method not found: ${method}`)
+  }
+}
+app.options('/mcp', (req, res) => res.set({ 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'content-type, mcp-protocol-version, mcp-session-id, accept' }).sendStatus(204))
+app.get('/mcp', (req, res) => res.set('Allow', 'POST').status(405).json({ error: 'Use POST with JSON-RPC (MCP Streamable HTTP). Server card: /.well-known/mcp/server-card.json' }))
+app.post('/mcp', (req, res) => {
+  res.set('Access-Control-Allow-Origin', '*')
+  const body = req.body
+  const messages = Array.isArray(body) ? body : [body]
+  if (!body || messages.some(m => !m || m.jsonrpc !== '2.0' || typeof m.method !== 'string'))
+    return res.status(400).json({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid JSON-RPC request' } })
+  const replies = messages.filter(m => m.id !== undefined).map(mcpCall)   // notifications get no reply
+  if (!replies.length) return res.sendStatus(202)
+  res.json(Array.isArray(body) ? replies : replies[0])
+})
+
+// ─── Built site (npm run build output) ──────────────────────────
 const distDir = path.join(__dirname, 'dist')
-app.use(express.static(distDir))
+
+// Each page also exists as Markdown (dist/<page>/index.md). Agents that ask for it with
+// Accept: text/markdown get it; every page advertises it and llms.txt in a Link header.
+app.use((req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next()
+  if (!req.path.endsWith('/')) return next()
+  const md = path.join(distDir, req.path, 'index.md')
+  if (!md.startsWith(distDir) || !existsSync(md)) return next()
+  res.set('Vary', 'Accept')
+  res.set('Link', `<${SITE}/llms.txt>; rel="describedby"; type="text/plain", <${SITE}${req.path}index.md>; rel="alternate"; type="text/markdown", <${SITE}/.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json"`)
+  if (req.accepts(['text/html', 'text/markdown']) === 'text/markdown')   // browsers and */* get HTML
+    return res.type('text/markdown; charset=utf-8').sendFile(md)
+  next()
+})
+app.use(express.static(distDir, {
+  setHeaders: (res, file) => { if (file.endsWith('.md')) res.setHeader('Content-Type', 'text/markdown; charset=utf-8') },
+}))
+
+// Anything else does not exist: the site's 404 page with a real 404 status
 app.use((req, res) => {
-  res.sendFile(path.join(distDir, 'index.html'))
+  res.status(404).sendFile(path.join(distDir, '404.html'))
 })
 
 app.listen(PORT, () => {

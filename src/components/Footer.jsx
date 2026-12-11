@@ -9,7 +9,6 @@ const COLS=[
 
 export default function Footer({setPage}){
   const notify=()=>window.dispatchEvent(new Event('nav-change'))
-  const go=p=>{setPage(p);window.scrollTo(0,0);notify()}
   return(
     <footer className="foot field">
       <div className="foot-grid">
@@ -37,7 +36,7 @@ export default function Footer({setPage}){
         <span>© 2017 GreenChip Emerging Projects Private Limited. All Rights Reserved.</span>
         <div>
           {[['Terms & Conditions','terms'],['Privacy Policy','privacy'],['Warranty Policy','warranty']].map(([label,key])=>(
-            <button key={key} type="button" className="foot-link" onClick={()=>go(key)}>{label}</button>
+            <PageLink key={key} to={key} setPage={setPage} onGo={notify} className="foot-link">{label}</PageLink>
           ))}
         </div>
       </div>

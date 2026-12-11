@@ -1,6 +1,8 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+# How our content may be used (https://contentsignals.org)
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 
 # AI search engines and assistants are welcome
 User-agent: OAI-SearchBot
