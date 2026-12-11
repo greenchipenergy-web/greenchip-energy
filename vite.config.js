@@ -2,7 +2,7 @@ import { build, defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { ROUTES, pathForPage, seoForPage, faqSchema, renderHead, renderSitemap, renderLlms } from './src/data/seo.js'
 
 const SEO_SLOT = /<!--seo-->[\s\S]*?<!--\/seo-->/
@@ -67,4 +67,22 @@ function seoPages() {
   }
 }
 
-export default defineConfig({ plugins: [react(), seoPages()], server: { port: 3000 } })
+// Dev server: /admin → /admin/, so it opens the dashboard and not the site's 404
+// (on Hostinger, Apache adds the slash itself because dist/admin/ is a folder)
+const adminSlash = () => ({
+  name: 'admin-slash',
+  configureServer(server) {
+    server.middlewares.use((req, res, next) => {
+      if (req.url === '/admin' || req.url.startsWith('/admin?')) {
+        res.writeHead(301, { Location: req.url.replace('/admin', '/admin/') }).end()
+      } else next()
+    })
+  },
+})
+
+// Two entry pages: the site, and the blog dashboard at /admin/ (admin/index.html → dist/admin/index.html)
+export default defineConfig({
+  plugins: [react(), seoPages(), adminSlash()],
+  server: { port: 3000 },
+  build: { rollupOptions: { input: { main: fileURLToPath(new URL('./index.html', import.meta.url)), admin: fileURLToPath(new URL('./admin/index.html', import.meta.url)) } } },
+})
