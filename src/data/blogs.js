@@ -3,6 +3,20 @@
    `file` is the article HTML under src/blogs/; posts without one have a hand-built page. */
 export const BLOGS = [
   {
+    slug: "pm-surya-ghar-telangana-application",
+    page: "blog_pm_surya_ghar_telangana_application",
+    file: "21/pm-surya-ghar-telangana-application.html",
+    img: "blog-pm-surya-ghar-telangana-application.jpg",
+    tag: "Local Guide",
+    title: "PM Surya Ghar in Telangana: How to Apply Through TSSPDCL",
+    metaTitle: "PM Surya Ghar Telangana: TSSPDCL Application Guide",
+    description: "Learn how to apply for the PM Surya Ghar rooftop solar subsidy in Telangana, from TSSPDCL registration and feasibility to metering and payment.",
+    excerpt: "Planning rooftop solar for your Telangana home? Follow the application process for PM Surya Ghar, including DISCOM approval, installation, net metering and subsidy payment.",
+    keywords: "PM Surya Ghar Telangana, TSSPDCL solar subsidy, Telangana rooftop solar application, Hyderabad solar subsidy, TSSPDCL net metering, GreenChip Energy",
+    date: "December 2026",
+    datePublished: "2026-12-13",
+  },
+  {
     slug: 'solar-installation-company-in-hyderabad',
     page: 'blog_solar_installation_company_hyderabad',
     file: '16/solar-installation-company-in-hyderabad-greenchip-energy.html',
