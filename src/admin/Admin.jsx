@@ -1,6 +1,6 @@
 /* Blog dashboard at /admin. OpenAI drafts posts (generate-blog function), they are saved in
    Supabase (only the 10 newest are kept), and Publish commits one to GitHub (publish-blog). */
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase, configured, callFunction, BUCKET, MAX_BLOGS } from './supabase.js'
 import { composeThumbnail } from './thumbnail.js'
 import tokensCss from '../tokens.css?raw'
@@ -198,7 +198,8 @@ function Editor({ blog, blogs, onSaved, onDeleted }) {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [brief, setBrief] = useState({ keywords: '', notes: '' })
-  const [tab, setTab] = useState(blog.content_html ? 'preview' : 'html')
+  const [tab, setTab] = useState('preview')
+  const [rev, setRev] = useState(0)                 // bumped when the AI replaces the article, so the editor reloads it
   const [phase, setPhase] = useState('')            // what the AI is doing right now, shown while busy
   const [photo, setPhoto] = useState(null)          // { b64, title }: last AI photo, to redraw the cover title for free
   const [editMeta, setEditMeta] = useState(false)
@@ -243,6 +244,7 @@ function Editor({ blog, blogs, onSaved, onDeleted }) {
     setPhase('Writing the article, title and SEO fields')
     const draft = await callFunction('generate-blog', { topic: form.topic, keywords: brief.keywords, tag: form.tag, notes: brief.notes })
     setForm(f => ({ ...f, ...draft }))
+    setRev(r => r + 1)
     setTab('preview')
     setPhase('Creating the cover image')
     try {
@@ -404,14 +406,14 @@ function Editor({ blog, blogs, onSaved, onDeleted }) {
               <div><h2>Article <AiTag/></h2><p className="num">{words.toLocaleString('en-IN')} words</p></div>
               <div className="tabs" role="tablist">
                 <button type="button" role="tab" aria-selected={tab === 'preview'} className={tab === 'preview' ? 'on' : ''} onClick={() => setTab('preview')}>Preview</button>
-                <button type="button" role="tab" aria-selected={tab === 'html'} className={tab === 'html' ? 'on' : ''} onClick={() => setTab('html')}>Edit HTML</button>
+                {!locked && <button type="button" role="tab" aria-selected={tab === 'edit'} className={tab === 'edit' ? 'on' : ''} onClick={() => setTab('edit')}>Edit text</button>}
               </div>
             </div>
             {busy === 'generate' && phase !== 'Creating the cover image'
               ? <div className="writing"><span className="spin spin-lg"/><b>{phase}</b><small>{elapsed}s · usually 1–3 minutes</small></div>
               : tab === 'preview'
                 ? <iframe className="preview" title="Article preview" sandbox="" srcDoc={`${PREVIEW_HEAD}<main class="article blog-prose">${form.content_html}</main>`}/>
-                : <textarea className="code" rows={26} value={form.content_html} onChange={set('content_html')} spellCheck={false} readOnly={locked}/>}
+                : <ArticleEditor key={rev} html={form.content_html} onChange={html => setForm(f => ({ ...f, content_html: html }))}/>}
           </section>
 
           {hasDraft && (
@@ -491,6 +493,73 @@ function Editor({ blog, blogs, onSaved, onDeleted }) {
 }
 
 const AiTag = () => <span className="ai-tag"><Icon name="spark"/>AI</span>
+
+// Edit the article like a document: click into the text and type. No HTML needed.
+// The text sits in an iframe with the site's own styles, so it looks as it will when published.
+const EDIT_HEAD = `${PREVIEW_HEAD}<style>
+  main[contenteditable]{outline:none;min-height:600px;caret-color:#14663a}
+  main[contenteditable] :is(p,li,h2,h3,td,th):hover{box-shadow:inset 3px 0 0 #cfe3d6}
+  main[contenteditable] a{cursor:text}
+</style>`
+const TOOLS = [
+  ['Heading', 'formatBlock', 'h2'], ['Subheading', 'formatBlock', 'h3'], ['Paragraph', 'formatBlock', 'p'],
+  ['Bold', 'bold'], ['Bullet list', 'insertUnorderedList'], ['Numbered list', 'insertOrderedList'],
+  ['Link', 'link'], ['Remove link', 'unlink'], ['Undo', 'undo'], ['Redo', 'redo'],
+]
+
+// Keeps the HTML the site expects: no inline styles, spans, fonts or stray divs from typing and pasting
+function cleanHtml(root) {
+  const node = root.cloneNode(true)
+  node.querySelectorAll('[style]').forEach(el => el.removeAttribute('style'))
+  node.querySelectorAll('span, font').forEach(el => el.replaceWith(...el.childNodes))
+  node.querySelectorAll('b').forEach(el => { const s = document.createElement('strong'); s.append(...el.childNodes); el.replaceWith(s) })
+  node.querySelectorAll('div').forEach(el => { const p = document.createElement('p'); p.append(...el.childNodes); el.replaceWith(p) })
+  node.querySelectorAll('p, li, h2, h3').forEach(el => { if (!el.textContent.trim() && !el.querySelector('img')) el.remove() })
+  return node.innerHTML.trim()
+}
+
+function ArticleEditor({ html, onChange }) {
+  const frame = useRef(null)
+  const [srcDoc] = useState(() => `${EDIT_HEAD}<main class="article blog-prose" contenteditable="true" spellcheck="true">${html}</main>`)
+  const main = () => frame.current?.contentDocument?.querySelector('main')
+
+  const onLoad = () => {
+    const doc = frame.current.contentDocument
+    doc.execCommand('defaultParagraphSeparator', false, 'p')
+    doc.execCommand('styleWithCSS', false, false)
+    const el = doc.querySelector('main')
+    el.addEventListener('input', () => onChange(cleanHtml(el)))
+    // Pasted text comes in as plain text, so Word or web formatting does not break the page
+    el.addEventListener('paste', e => {
+      e.preventDefault()
+      doc.execCommand('insertText', false, e.clipboardData.getData('text/plain'))
+    })
+    el.addEventListener('click', e => { if (e.target.closest('a')) e.preventDefault() })
+  }
+
+  const apply = (cmd, arg) => {
+    const doc = frame.current.contentDocument
+    main()?.focus()
+    if (cmd === 'link') {
+      const url = prompt('Link address (for example https://www.greenchipenergy.com/contact/)')
+      if (!url) return
+      doc.execCommand('createLink', false, url)
+    } else doc.execCommand(cmd, false, arg ? `<${arg}>` : null)
+    onChange(cleanHtml(main()))
+  }
+
+  return (
+    <div className="editor">
+      <div className="editor-bar" role="toolbar" aria-label="Formatting">
+        {TOOLS.map(([label, cmd, arg]) => (
+          <button key={label} type="button" onMouseDown={e => e.preventDefault()} onClick={() => apply(cmd, arg)}>{label}</button>
+        ))}
+      </div>
+      <p className="editor-hint">Click anywhere in the article and type. Select text, then use the buttons above. Changes are kept when you press <b>Save</b>.</p>
+      <iframe ref={frame} className="preview preview-edit" title="Edit article" sandbox="allow-same-origin" srcDoc={srcDoc} onLoad={onLoad}/>
+    </div>
+  )
+}
 
 function Field({ label, optional, hint, counter, invalid, children }) {
   return (
