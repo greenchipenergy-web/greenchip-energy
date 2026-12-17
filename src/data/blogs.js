@@ -3,6 +3,20 @@
    `file` is the article HTML under src/blogs/; posts without one have a hand-built page. */
 export const BLOGS = [
   {
+    slug: "rooftop-solar-factories-telangana",
+    page: "blog_rooftop_solar_factories_telangana",
+    file: "22/rooftop-solar-factories-telangana.html",
+    img: "blog-rooftop-solar-factories-telangana.jpg",
+    tag: "Cost Guide",
+    title: "Rooftop Solar for Factories: Cost, Savings and Payback in Telangana",
+    metaTitle: "Factory Rooftop Solar in Telangana: Cost and Payback",
+    description: "Understand factory rooftop solar costs, savings and payback in Telangana, with a worked example and a practical checklist for DISCOM approvals.",
+    excerpt: "Factory rooftop solar can reduce daytime electricity purchases, but the financial case depends on roof condition, consumption patterns and DISCOM rules. Use this guide to assess costs, savings and payback before requesting a proposal.",
+    keywords: "factory rooftop solar Telangana, industrial solar cost Telangana, rooftop solar payback India, commercial solar Hyderabad, factory solar savings, GreenChip Energy",
+    date: "December 2026",
+    datePublished: "2026-12-17",
+  },
+  {
     slug: "pm-surya-ghar-telangana-application",
     page: "blog_pm_surya_ghar_telangana_application",
     file: "21/pm-surya-ghar-telangana-application.html",
