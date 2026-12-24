@@ -3,6 +3,20 @@
    `file` is the article HTML under src/blogs/; posts without one have a hand-built page. */
 export const BLOGS = [
   {
+    slug: "pm-kusum-component-a-component-c",
+    page: "blog_pm_kusum_component_a_component_c",
+    file: "23/pm-kusum-component-a-component-c.html",
+    img: "blog-pm-kusum-component-a-component-c.jpg",
+    tag: "Policy Update",
+    title: "PM-KUSUM: Component A and Component C Explained",
+    metaTitle: "PM-KUSUM Component A and C: A Practical Guide",
+    description: "Understand PM-KUSUM Components A and C, including eligibility, subsidy checks, DCR requirements and practical steps for farmers and project developers.",
+    excerpt: "PM-KUSUM supports different solar models for farmers and agricultural electricity supply. Compare Components A and C, and learn what to check before committing land or capital.",
+    keywords: "PM KUSUM Component A, PM KUSUM Component C, PM KUSUM subsidy, solar feeder scheme India, DCR solar panels, GreenChip Energy",
+    date: "December 2026",
+    datePublished: "2026-12-24",
+  },
+  {
     slug: "rooftop-solar-factories-telangana",
     page: "blog_rooftop_solar_factories_telangana",
     file: "22/rooftop-solar-factories-telangana.html",
