@@ -3,6 +3,20 @@
    `file` is the article HTML under src/blogs/; posts without one have a hand-built page. */
 export const BLOGS = [
   {
+    slug: "decentralised-renewable-energy-mini-microgrids",
+    page: "blog_decentralised_renewable_energy_mini_microgrids",
+    file: "24/decentralised-renewable-energy-mini-microgrids.html",
+    img: "blog-decentralised-renewable-energy-mini-microgrids.jpg",
+    tag: "Technical Guide",
+    title: "Decentralised Renewable Energy: A Guide to Mini and Microgrids",
+    metaTitle: "Renewable Mini and Microgrids in India",
+    description: "Learn how renewable mini and microgrids work in India, how to assess costs and storage, and what to check before planning a community or business project.",
+    excerpt: "Mini and microgrids can bring local renewable power to communities and businesses. This guide explains sizing, costs, ownership and the approvals to check before investing.",
+    keywords: "decentralised renewable energy India, solar mini grids India, renewable microgrids, solar microgrid cost India, battery storage for microgrids, GreenChip Energy",
+    date: "December 2026",
+    datePublished: "2026-12-28",
+  },
+  {
     slug: "pm-kusum-component-a-component-c",
     page: "blog_pm_kusum_component_a_component_c",
     file: "23/pm-kusum-component-a-component-c.html",
